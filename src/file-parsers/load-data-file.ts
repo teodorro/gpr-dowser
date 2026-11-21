@@ -9,10 +9,11 @@ import { readGemFile } from './read-gem-file';
 import useFileRegistryStore from '@/stores/file-registry-store';
 import { readGeoFile } from './read-geo-file';
 import i18n from '@/i18n';
-import { logTransform } from '@/shared/log-transform';
 import { BScanMode } from '@/stores/ui-store';
 import useUiStore from '@/stores/ui-store';
 import { FileFormatError } from './file-format-error';
+import { GainType } from '@/features/sidebar/gain/gain.types';
+import applyGain from '@/features/sidebar/gain/apply-gain';
 
 type FileExtension = 'txt' | 'geo' | 'gem';
 
@@ -79,7 +80,7 @@ export const loadDataFile = async (file: File): Promise<string | undefined> => {
         type: extension,
         bScanInitial: bScan,
         bScan: bScan.clone(),
-        displayBuffer: Grid2D.fromArray(logTransform(data)),
+        displayBuffer: applyGain(bScan, { type: GainType.Constant }),
         relief: [
           [0, 0],
           [bScan.cols - 1, 0],

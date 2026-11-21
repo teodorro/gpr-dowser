@@ -5,6 +5,7 @@ import {
   RecycleIcon,
   RulerDimensionLineIcon,
   WallpaperIcon,
+  ChartNoAxesColumnIncreasingIcon,
 } from 'lucide-react';
 import useUiStore from '@/stores/ui-store';
 import UnitsMeasurement from './units-of-measurement/UnitsMeasurement';
@@ -13,6 +14,7 @@ import Processing from './processing/Processing';
 import UndoRedo from './undo-redo/UndoRedo';
 import CmpSettings from './cmp/CmpSettings';
 import VisualSettings from './visual/VisualSettings';
+import Gain from './gain/Gain';
 
 const Sidebar = () => {
   const { sideBarVisible } = useUiStore();
@@ -38,6 +40,10 @@ const Sidebar = () => {
           disabled={reliefMode}
         >
           <Processing />
+        </NavItem>
+
+        <NavItem icon={<ChartNoAxesColumnIncreasingIcon />} label={t('Gain')}>
+          <Gain />
         </NavItem>
 
         <NavItem icon={<RecycleIcon />} label={t('UndoRedo')}>

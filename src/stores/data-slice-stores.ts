@@ -95,6 +95,7 @@ export const createDataSliceStore = (
     indexSelectedAscan: options.indexSelectedAscan ?? 0,
     pointAspectRatioWidth: options.pointAspectRatioWidth ?? 1,
     pointAspectRatioHeight: options.pointAspectRatioHeight ?? 1,
+    gain: options.gain ?? { type: 'constant' },
     setDisplayBuffer: (displayBuffer) => set({ displayBuffer }),
     setScale: (scale) => set({ scale }),
     setShift: (shiftX, shiftY) => set({ shiftX, shiftY }),
@@ -107,6 +108,7 @@ export const createDataSliceStore = (
       set({ pointAspectRatioWidth }),
     setPointAspectRatioHeight: (pointAspectRatioHeight) =>
       set({ pointAspectRatioHeight }),
+    setGain: (gain) => set({ gain }),
 
     // UndoRedoSlice
     history: options.history ?? new Map(),

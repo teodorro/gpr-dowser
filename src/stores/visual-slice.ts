@@ -1,3 +1,4 @@
+import type { GainOperation } from '@/features/sidebar/gain/gain.types';
 import type Grid2D from '@/shared/grid2d';
 
 type VisualState = {
@@ -12,6 +13,7 @@ type VisualState = {
   indexSelectedAscan: number | undefined;
   pointAspectRatioWidth: number;
   pointAspectRatioHeight: number;
+  gain: GainOperation;
 };
 
 type VisualActions = {
@@ -25,6 +27,7 @@ type VisualActions = {
   setIndexSelectedAscan: (indexSelectedAscan: number | undefined) => void;
   setPointAspectRatioWidth: (pointAspectRatioWidth: number) => void;
   setPointAspectRatioHeight: (pointAspectRatioHeight: number) => void;
+  setGain: (gain: GainOperation) => void;
 };
 
 export type VisualSlice = VisualState & VisualActions;

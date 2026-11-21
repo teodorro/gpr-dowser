@@ -1,12 +1,12 @@
 import { getNextName } from '@/shared/get-next-name';
 import Grid2D from '@/shared/grid2d';
-import { logTransformGrid2D } from '@/shared/log-transform';
 import {
   createDataSliceStore,
   dataSliceStores,
 } from '@/stores/data-slice-stores';
 import useFileRegistryStore from '@/stores/file-registry-store';
 import { splitRelief } from '@/stores/relief-slice';
+import applyGain from '../sidebar/gain/apply-gain';
 
 export const registerSplitRight = (
   rightBScan: Grid2D,
@@ -33,7 +33,8 @@ export const registerSplitRight = (
   const names = Array.from(dataSliceStores).map(
     (keyAndStore) => dataSliceStores.get(keyAndStore[0])?.getState().name ?? '',
   );
-  const gridRight = logTransformGrid2D(rightBScan);
+  const gain = dataSlice.getState().gain;
+  const gridRight = applyGain(rightBScan, gain);
   const { name, type, dt, dx, velocity, permittivity } = dataSlice.getState();
   dataSliceStores.set(
     rightDataSliceId,
@@ -49,6 +50,7 @@ export const registerSplitRight = (
       permittivity,
       displayBuffer: gridRight,
       relief: rightRelief,
+      gain,
     }),
   );
   useFileRegistryStore.getState().addFile(rightDataSliceId, false);

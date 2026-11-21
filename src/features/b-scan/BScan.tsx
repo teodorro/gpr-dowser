@@ -13,7 +13,6 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useStore } from 'zustand';
 import { selectScaleX, selectScaleY } from '@/stores/visual-slice';
 import useVisualStore from '@/stores/visual-store';
-import { logTransformGrid2D } from '@/shared/log-transform';
 import { useTranslation } from 'react-i18next';
 import { BScanMode } from '@/stores/ui-store';
 import useUiStore from '@/stores/ui-store';
@@ -27,6 +26,7 @@ import BScanHyperbola from './BScanHyperbola';
 import BScanReliefEditor from './BScanReliefEditor';
 import { RELIEF_POINT_GAP } from '@/stores/relief-slice';
 import { editRelief } from './edit-relief';
+import applyGain from '../sidebar/gain/apply-gain';
 
 export default function BScan() {
   const selectedFileId = useFileRegistryStore.use.selectedFileId();
@@ -77,6 +77,7 @@ function BScanInternal({ store }: { store: DataStore }) {
     (s) => s.setSelectedReliefPoint,
   );
   const setHyperbolaApex = useStore(store, (s) => s.setHyperbolaApex);
+  const gain = useStore(store, (s) => s.gain);
 
   const vpRef = useRef<{ x: number; y: number; w: number; h: number }>({
     x: shiftX,
@@ -552,8 +553,8 @@ function BScanInternal({ store }: { store: DataStore }) {
   ]);
 
   useEffect(() => {
-    setDisplayBuffer(logTransformGrid2D(bScan));
-  }, [bScan, setDisplayBuffer]);
+    setDisplayBuffer(applyGain(bScan, gain));
+  }, [bScan, setDisplayBuffer, gain]);
 
   return (
     <div
