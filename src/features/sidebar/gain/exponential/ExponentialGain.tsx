@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from 'zustand';
 import { GainType } from '../gain.types';
+import { isFloatInput, isValidNumber } from '../gain.utils';
+import { cn } from '@/lib/utils';
 
 export default function ExponentialGain() {
   const selectedFileId = useFileRegistryStore.use.selectedFileId();
@@ -21,16 +23,6 @@ export default function ExponentialGain() {
 
 const DEFAULT_EXPONENT = '0';
 const DEFAULT_TIME_START = '0';
-
-const isFloatInput = (value: string): boolean => {
-  return value === '' || /^-?(?:\d+\.?\d*|\.\d+)$/.test(value);
-};
-
-const isValidExponent = (value: string): boolean => {
-  if (value === '') return false;
-  const n = Number(value);
-  return !isNaN(n) && Number.isFinite(n);
-};
 
 function ExponentialGainInternal({ store }: { store: DataStore }) {
   const { t } = useTranslation();
@@ -53,7 +45,7 @@ function ExponentialGainInternal({ store }: { store: DataStore }) {
   const [showError, setShowError] = useState(false);
 
   const isExponentValid = useMemo(
-    () => isValidExponent(internalExponent),
+    () => isValidNumber(internalExponent),
     [internalExponent],
   );
 
@@ -73,7 +65,7 @@ function ExponentialGainInternal({ store }: { store: DataStore }) {
 
   useEffect(() => {
     setGain({
-      type: 'exponential',
+      type: GainType.Exponential,
       exponent: Number(internalExponent),
       timeStartIndex: Math.round(Number(internalTimeStart) / dt),
       dt,
@@ -81,7 +73,25 @@ function ExponentialGainInternal({ store }: { store: DataStore }) {
   }, [dt, internalExponent, internalTimeStart, setGain]);
 
   return (
-    <div className="flex flex-row justify-between">
+    <div
+      className={cn(
+        'flex flex-row justify-between rounded-md p-1',
+        gain.type === GainType.Exponential
+          ? 'border-solid border-2 border-primary'
+          : 'border-2 border-transparent',
+      )}
+      onClick={() => {
+        if (gain.type === GainType.Exponential) {
+          return;
+        }
+        setGain({
+          type: GainType.Exponential,
+          exponent: Number(internalExponent),
+          timeStartIndex: Math.round(Number(internalTimeStart) / dt),
+          dt,
+        });
+      }}
+    >
       <div className="flex flex-col gap-2">
         <div className="flex flex-row items-center">
           <FieldTitle className="shrink-0 w-14 ml-2">
@@ -96,7 +106,7 @@ function ExponentialGainInternal({ store }: { store: DataStore }) {
       </div>
       <div className="flex flex-col gap-2">
         <div className="flex flex-row items-center justify-end">
-          <FieldLabel className="shrink-0 w-4 ml-2" htmlFor="exponential-gain">
+          <FieldLabel className="shrink-0 mx-2 ml-2" htmlFor="exponential-gain">
             e
           </FieldLabel>
           <Input
@@ -132,7 +142,7 @@ function ExponentialGainInternal({ store }: { store: DataStore }) {
           />
         </div>
         <div className="flex flex-row items-center justify-end">
-          <FieldLabel className="shrink-0 w-18 ml-2" htmlFor="time-start">
+          <FieldLabel className="shrink-0 mx-2" htmlFor="time-start">
             {t('TimeStart')}
           </FieldLabel>
           <Input
@@ -170,63 +180,5 @@ function ExponentialGainInternal({ store }: { store: DataStore }) {
         </div>
       </div>
     </div>
-
-    // <form
-    //   className="flex flex-row justify-between"
-    //   onSubmit={handleExponentialGainSubmit}
-    // >
-    //   <div className="flex flex-col gap-2">
-    //     <div className="flex flex-row items-center">
-    //       <Button
-    //         variant="outline"
-    //         size="icon"
-    //         disabled={!isExponentValid || operationsBusy}
-    //         type="submit"
-    //         className="shrink-0"
-    //       >
-    //         <WavesHorizontalIcon />
-    //       </Button>
-    //       <FieldLabel className="shrink-0 w-24 ml-2" htmlFor="dewow">
-    //         {t('Dewow')}
-    //       </FieldLabel>
-    //     </div>
-    //     <div className="flex flex-row w-54">
-    //       {showError && !isExponentValid && (
-    //         <FieldError>{t('DewowWindowSizeInvalid')}</FieldError>
-    //       )}
-    //     </div>
-    //   </div>
-    //   <Input
-    //     id="dewow"
-    //     type="number"
-    //     min={3}
-    //     step={2}
-    //     inputMode="numeric"
-    //     value={internalWindowSize}
-    //     aria-invalid={showError && !isExponentValid}
-    //     onKeyDown={(e) => {
-    //       if (['.', ',', 'e', 'E', '-', '+'].includes(e.key)) {
-    //         e.preventDefault();
-    //       }
-    //     }}
-    //     onPaste={(e) => {
-    //       const pasted = e.clipboardData.getData('text');
-    //       if (!isFloatInput(pasted)) {
-    //         e.preventDefault();
-    //       }
-    //     }}
-    //     onChange={(e) => {
-    //       const v = e.target.value;
-    //       if (isFloatInput(v)) {
-    //         setInternalExponent(v);
-    //         setShowError(false);
-    //       }
-    //     }}
-    //     onBlur={() => {
-    //       setShowError(true);
-    //     }}
-    //     className="min-w-0 flex-1 max-w-24"
-    //   />
-    // </form>
   );
 }

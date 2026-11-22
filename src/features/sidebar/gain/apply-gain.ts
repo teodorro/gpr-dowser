@@ -2,6 +2,8 @@ import type Grid2D from '@/shared/grid2d';
 import { applyExponentialGain } from './exponential/get-exponential-gain';
 import { unreachable } from '@/shared/unreachable';
 import { GainType, type GainOperation } from './gain.types';
+import { applySecGain } from './sec/get-sec-gain';
+import { applyAgcGain } from './agc/get-agc-gain';
 
 const applyGain = (data: Grid2D, gain: GainOperation) => {
   switch (gain.type) {
@@ -14,6 +16,16 @@ const applyGain = (data: Grid2D, gain: GainOperation) => {
         gain.timeStartIndex,
         gain.dt,
       );
+    case GainType.Sec:
+      return applySecGain(
+        data,
+        gain.attenuation,
+        gain.spreading,
+        gain.timeStartIndex,
+        gain.dt,
+      );
+    case GainType.Agc:
+      return applyAgcGain(data, gain.windowSize);
     default:
       unreachable(gain);
   }
