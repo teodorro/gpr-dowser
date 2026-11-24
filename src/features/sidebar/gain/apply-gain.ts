@@ -4,6 +4,7 @@ import { unreachable } from '@/shared/unreachable';
 import { GainType, type GainOperation } from './gain.types';
 import { applySecGain } from './sec/get-sec-gain';
 import { applyAgcGain } from './agc/get-agc-gain';
+import { applyLogGain } from './log/get-log-gain';
 
 const applyGain = (data: Grid2D, gain: GainOperation) => {
   switch (gain.type) {
@@ -26,6 +27,8 @@ const applyGain = (data: Grid2D, gain: GainOperation) => {
       );
     case GainType.Agc:
       return applyAgcGain(data, gain.windowSize);
+    case GainType.Log:
+      return applyLogGain(data);
     default:
       unreachable(gain);
   }
