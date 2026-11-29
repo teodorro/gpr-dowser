@@ -1,13 +1,17 @@
-import { FieldError, FieldLabel, FieldTitle } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { FieldError, FieldTitle } from '@/components/ui/field';
 import { dataSliceStores, type DataStore } from '@/stores/data-slice-stores';
 import useFileRegistryStore from '@/stores/file-registry-store';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from 'zustand';
-import { GainType } from '../gain.types';
-import { isFloatInput, isValidNumber } from '../gain.utils';
+import { GainType, type GainOperation } from '../gain.types';
+import {
+  DEFAULT_MAX_GAIN_DB,
+  formatTimeFromIndex,
+  isValidNumber,
+} from '../gain.utils';
 import { cn } from '@/lib/utils';
+import GainFloatInput from '../GainFloatInput';
 
 export default function ExponentialGain() {
   const selectedFileId = useFileRegistryStore.use.selectedFileId();
@@ -24,6 +28,8 @@ export default function ExponentialGain() {
 const DEFAULT_EXPONENT = '0';
 const DEFAULT_TIME_START = '0';
 
+type Values = { exponent: string; timeStart: string; maxGainDb: string };
+
 function ExponentialGainInternal({ store }: { store: DataStore }) {
   const { t } = useTranslation();
 
@@ -31,65 +37,88 @@ function ExponentialGainInternal({ store }: { store: DataStore }) {
   const setGain = useStore(store, (state) => state.setGain);
   const bScan = useStore(store, (state) => state.bScan);
   const dt = useStore(store, (state) => state.dt);
+  const isActive = gain.type === GainType.Exponential;
 
-  const [internalExponent, setInternalExponent] = useState<string>(
-    gain !== undefined && gain.type === GainType.Exponential
-      ? gain.exponent.toString()
-      : DEFAULT_EXPONENT,
-  );
-  const [internalTimeStart, setInternalTimeStart] = useState<string>(
-    gain !== undefined && gain.type === GainType.Exponential
-      ? gain.timeStartIndex.toString()
-      : DEFAULT_TIME_START,
+  const [values, setValues] = useState<Values>(() =>
+    gain.type === GainType.Exponential
+      ? {
+          exponent: String(gain.exponent),
+          timeStart: formatTimeFromIndex(gain.timeStartIndex, gain.dt),
+          maxGainDb: String(gain.maxGainDb),
+        }
+      : {
+          exponent: DEFAULT_EXPONENT,
+          timeStart: DEFAULT_TIME_START,
+          maxGainDb: DEFAULT_MAX_GAIN_DB,
+        },
   );
   const [showError, setShowError] = useState(false);
 
-  const isExponentValid = useMemo(
-    () => isValidNumber(internalExponent),
-    [internalExponent],
+  const isTimeStartValid = useCallback(
+    (value: string) =>
+      isValidNumber(value) &&
+      Number(value) >= 0 &&
+      Number(value) < bScan.rows * dt,
+    [bScan.rows, dt],
   );
 
-  const isValidIndexTimeStart = useCallback(
-    (value: string): boolean => {
-      if (value === '') return false;
-      const n = Number(value);
-      return !isNaN(n) && Number.isFinite(n) && n >= 0 && n < bScan.rows * dt;
+  const toGain = useCallback(
+    (v: Values): GainOperation | null => {
+      if (
+        !isValidNumber(v.exponent) ||
+        !isTimeStartValid(v.timeStart) ||
+        !isValidNumber(v.maxGainDb)
+      ) {
+        return null;
+      }
+      return {
+        type: GainType.Exponential,
+        exponent: Number(v.exponent),
+        timeStartIndex: Math.round(Number(v.timeStart) / dt),
+        dt,
+        maxGainDb: Number(v.maxGainDb),
+      };
     },
-    [dt, bScan.rows],
+    [dt, isTimeStartValid],
   );
 
-  const isTimeStartValid = useMemo(
-    () => isValidIndexTimeStart(internalTimeStart) && internalTimeStart !== '',
-    [isValidIndexTimeStart, internalTimeStart],
-  );
+  const update = (patch: Partial<Values>) => {
+    const next = { ...values, ...patch };
+    setValues(next);
+    setShowError(false);
+    const nextGain = toGain(next);
+    if (nextGain) setGain(nextGain);
+  };
 
   useEffect(() => {
-    setGain({
-      type: GainType.Exponential,
-      exponent: Number(internalExponent),
-      timeStartIndex: Math.round(Number(internalTimeStart) / dt),
-      dt,
-    });
-  }, [dt, internalExponent, internalTimeStart, setGain]);
+    if (gain.type !== GainType.Exponential || gain.dt === dt) return;
+    const nextGain = toGain(values);
+    if (nextGain) setGain(nextGain);
+  }, [dt, gain, setGain, toGain, values]);
+
+  const exponentInvalid = !isValidNumber(values.exponent);
+  const timeStartInvalid = !isTimeStartValid(values.timeStart);
+  const maxGainInvalid = !isValidNumber(values.maxGainDb);
+  const error = exponentInvalid
+    ? t('ExponentialGainInvalid')
+    : timeStartInvalid
+      ? t('TimeStartInvalid')
+      : maxGainInvalid
+        ? t('MaxGainInvalid')
+        : null;
 
   return (
     <div
       className={cn(
         'flex flex-row justify-between rounded-md p-1',
-        gain.type === GainType.Exponential
+        isActive
           ? 'border-solid border-2 border-primary'
           : 'border-2 border-transparent',
       )}
       onClick={() => {
-        if (gain.type === GainType.Exponential) {
-          return;
-        }
-        setGain({
-          type: GainType.Exponential,
-          exponent: Number(internalExponent),
-          timeStartIndex: Math.round(Number(internalTimeStart) / dt),
-          dt,
-        });
+        if (isActive) return;
+        const nextGain = toGain(values);
+        if (nextGain) setGain(nextGain);
       }}
     >
       <div className="flex flex-col gap-2">
@@ -99,85 +128,38 @@ function ExponentialGainInternal({ store }: { store: DataStore }) {
           </FieldTitle>
         </div>
         <div className="flex flex-row w-30">
-          {showError && !isExponentValid && (
-            <FieldError>{t('ExponentialGainInvalid')}</FieldError>
-          )}
+          {showError && error && <FieldError>{error}</FieldError>}
         </div>
       </div>
       <div className="flex flex-col gap-2">
-        <div className="flex flex-row items-center justify-end">
-          <FieldLabel className="shrink-0 mx-2 ml-2" htmlFor="exponential-gain">
-            e
-          </FieldLabel>
-          <Input
-            id="exponential-gain"
-            type="number"
-            min={0}
-            step={0.001}
-            inputMode="numeric"
-            value={internalExponent}
-            aria-invalid={showError && !isExponentValid}
-            onKeyDown={(e) => {
-              if ([',', 'e', 'E', '-', '+'].includes(e.key)) {
-                e.preventDefault();
-              }
-            }}
-            onPaste={(e) => {
-              const pasted = e.clipboardData.getData('text');
-              if (!isFloatInput(pasted)) {
-                e.preventDefault();
-              }
-            }}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (isFloatInput(v)) {
-                setInternalExponent(v);
-                setShowError(false);
-              }
-            }}
-            onBlur={() => {
-              setShowError(true);
-            }}
-            className="flex-1 max-w-24 min-w-24"
-          />
-        </div>
-        <div className="flex flex-row items-center justify-end">
-          <FieldLabel className="shrink-0 mx-2" htmlFor="time-start">
-            {t('TimeStart')}
-          </FieldLabel>
-          <Input
-            id="time-start"
-            type="number"
-            min={0}
-            max={bScan.rows * dt}
-            step={dt}
-            inputMode="numeric"
-            value={internalTimeStart}
-            aria-invalid={showError && !isTimeStartValid}
-            onKeyDown={(e) => {
-              if ([',', 'e', 'E', '-', '+'].includes(e.key)) {
-                e.preventDefault();
-              }
-            }}
-            onPaste={(e) => {
-              const pasted = e.clipboardData.getData('text');
-              if (!isFloatInput(pasted)) {
-                e.preventDefault();
-              }
-            }}
-            onChange={(e) => {
-              const t = e.target.value;
-              if (isFloatInput(t)) {
-                setInternalTimeStart(t);
-                setShowError(false);
-              }
-            }}
-            onBlur={() => {
-              setShowError(true);
-            }}
-            className="flex-1 max-w-24 min-w-24"
-          />
-        </div>
+        <GainFloatInput
+          id="exp-exponent"
+          label="e"
+          value={values.exponent}
+          invalid={showError && exponentInvalid}
+          step={0.001}
+          onValueChange={(exponent) => update({ exponent })}
+          onBlur={() => setShowError(true)}
+        />
+        <GainFloatInput
+          id="exp-time-start"
+          label={t('TimeStart')}
+          value={values.timeStart}
+          invalid={showError && timeStartInvalid}
+          step={dt}
+          max={bScan.rows * dt}
+          onValueChange={(timeStart) => update({ timeStart })}
+          onBlur={() => setShowError(true)}
+        />
+        <GainFloatInput
+          id="exp-max-gain"
+          label={t('MaxGain')}
+          value={values.maxGainDb}
+          invalid={showError && maxGainInvalid}
+          step={1}
+          onValueChange={(maxGainDb) => update({ maxGainDb })}
+          onBlur={() => setShowError(true)}
+        />
       </div>
     </div>
   );

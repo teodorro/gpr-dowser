@@ -1,12 +1,20 @@
 import Grid2D from '@/shared/grid2d';
+import { capGain, dbToLinear } from '../gain.utils';
 
-export const getExponentialGain = (exponent: number, timeStart: number) => {
+/**
+ * g(t) = 1                          for t <= t0
+ * g(t) = min(e^(α·(t − t0)), max)   for t > t0
+ */
+export const getExponentialGain = (
+  exponent: number,
+  timeStart: number,
+  maxGain: number,
+) => {
   return (time: number) => {
-    if (time < timeStart) {
-      return 0;
+    if (time <= timeStart) {
+      return 1;
     }
-    const gain = Math.exp((time - timeStart) * exponent);
-    return Number.isFinite(gain) && !Number.isNaN(gain) ? gain : 0;
+    return capGain(Math.exp((time - timeStart) * exponent), maxGain);
   };
 };
 
@@ -15,16 +23,18 @@ export const applyExponentialGain = (
   exponent: number,
   indexTimeStart: number,
   dt: number,
+  maxGainDb: number,
 ) => {
   const result = new Grid2D(data.cols, data.rows);
-  const gain = getExponentialGain(exponent, indexTimeStart * dt);
+  const gain = getExponentialGain(
+    exponent,
+    indexTimeStart * dt,
+    dbToLinear(maxGainDb),
+  );
   for (let row = 0; row < data.rows; row++) {
-    const indexTime = row;
-    const gainRow = gain(indexTime * dt);
+    const gainRow = gain(row * dt);
     for (let col = 0; col < data.cols; col++) {
-      const cell = data.get(col, row);
-      const val = cell * gainRow;
-      result.set(col, row, val);
+      result.set(col, row, data.get(col, row) * gainRow);
     }
   }
   return result;

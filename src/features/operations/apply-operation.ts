@@ -2,7 +2,7 @@ import { registerSplitRight } from '@/features/b-scan/splitBscan';
 import i18n from 'i18next';
 import { unreachable } from '@/shared/unreachable';
 import type { DataStore } from '@/stores/data-slice-stores';
-import { mirrorRelief } from '@/stores/relief-slice';
+import { mirrorRelief, removeReliefColumn } from '@/stores/relief-slice';
 import useUiStore from '@/stores/ui-store';
 import { OperationTypeList, type Operation } from '@/stores/undo-redo.types';
 import { toast } from 'sonner';
@@ -72,6 +72,12 @@ export const applyOperation = async (
       state.setBScan(snapshot);
       state.setRelief(params.points);
       state.addOperation({ ...params, snapshot });
+      return;
+    case OperationTypeList.RemoveAScan:
+      state.setBScan(snapshot);
+      state.setRelief(removeReliefColumn(before.relief, params.index));
+      state.setSelectedReliefPoint(undefined);
+      state.addOperation({ ...params, snapshot, relief: before.relief });
       return;
     case OperationTypeList.Dewow:
     case OperationTypeList.SubtractMedian:
@@ -145,6 +151,8 @@ export const getTransferParams = (
         previousPoints: state.relief,
         points: operation.points,
       };
+    case OperationTypeList.RemoveAScan:
+      return { type: operation.type, index: operation.index };
     default:
       return unreachable(operation);
   }

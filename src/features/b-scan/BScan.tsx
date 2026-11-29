@@ -57,6 +57,7 @@ function BScanInternal({ store }: { store: DataStore }) {
   const selectMode = useUiStore.use.selectMode();
   const reliefMode = useUiStore.use.reliefMode();
   const hyperbolaMode = useUiStore.use.hyperbolaMode();
+  const removeAScanMode = useUiStore.use.removeAScanMode();
 
   const displayBuffer = useStore(store, (s) => s.displayBuffer);
   const scale = useStore(store, (s) => s.scale);
@@ -433,6 +434,20 @@ function BScanInternal({ store }: { store: DataStore }) {
         setHyperbolaApex([col, row]);
       }
 
+      if (
+        removeAScanMode &&
+        dims.cols > 1 &&
+        col >= 0 &&
+        col < dims.cols &&
+        row >= 0 &&
+        row < dims.rows
+      ) {
+        void runOperation(store, {
+          type: OperationTypeList.RemoveAScan,
+          index: col,
+        });
+      }
+
       if (selectMode) {
         setIndexSelectedAscan(col < 0 || col >= dims.cols ? undefined : col);
       }
@@ -548,6 +563,7 @@ function BScanInternal({ store }: { store: DataStore }) {
     hyperbolaMode,
     selectMode,
     reliefMode,
+    removeAScanMode,
     setSelectedReliefPoint,
     handleReliefSelectAndEdit,
   ]);

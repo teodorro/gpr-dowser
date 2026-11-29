@@ -4,6 +4,7 @@ import {
   DownloadIcon,
   DraftingCompassIcon,
   FolderOpenIcon,
+  MousePointerBanIcon,
   MousePointerClickIcon,
   PaletteIcon,
   PanelLeftIcon,
@@ -69,6 +70,7 @@ function ButtonsBarInternal({
     cmpMode,
     hyperbolaMode,
     reliefMode,
+    removeAScanMode,
     selectMode,
     sideBarVisible,
     splitBScanMode,
@@ -307,6 +309,27 @@ function ButtonsBarInternal({
         </TooltipTrigger>
         <TooltipContent>
           <p>{t('SelectMode')}</p>
+        </TooltipContent>
+      </Tooltip>
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() =>
+              setBScanMode(
+                removeAScanMode ? BScanMode.none : BScanMode.removeAScan,
+              )
+            }
+            disabled={inProgress || operationsBusy}
+            className={removeAScanMode ? 'border-primary border-2' : ''}
+          >
+            <MousePointerBanIcon className="w-4 h-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>{t('RemoveAScanMode')}</p>
         </TooltipContent>
       </Tooltip>
 

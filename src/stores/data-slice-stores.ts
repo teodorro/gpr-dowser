@@ -9,7 +9,12 @@ import { OperationTypeList, type Operation } from './undo-redo.types';
 import type { CmpSlice } from './cmp-slice';
 import CmpLayersContainer from './cmp-layers-container';
 import type { HyperbolaSlice } from './hyperbola-slice';
-import { mirrorRelief, splitRelief, type ReliefSlice } from './relief-slice';
+import {
+  mirrorRelief,
+  removeReliefColumn,
+  splitRelief,
+  type ReliefSlice,
+} from './relief-slice';
 
 type DataSliceStore = { id: string } & FileSlice &
   DataSlice &
@@ -214,6 +219,7 @@ const getReliefAfterUndo = (
         selectedReliefPoint: undefined,
       };
     case OperationTypeList.SplitBscan:
+    case OperationTypeList.RemoveAScan:
       return { relief: operation.relief, selectedReliefPoint: undefined };
     default:
       return {};
@@ -235,6 +241,11 @@ const getReliefAfterRedo = (
     case OperationTypeList.SplitBscan:
       return {
         relief: splitRelief(operation.relief, operation.splitIndex)[0],
+        selectedReliefPoint: undefined,
+      };
+    case OperationTypeList.RemoveAScan:
+      return {
+        relief: removeReliefColumn(operation.relief, operation.index),
         selectedReliefPoint: undefined,
       };
     default:

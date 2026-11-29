@@ -1,21 +1,21 @@
 import Grid2D from '@/shared/grid2d';
+import { capGain, dbToLinear } from '../gain.utils';
 
 export const getSecGain = (
   attenuation: number,
   spreading: number,
   timeStart: number,
+  dt: number,
+  maxGain: number,
 ) => {
+  const timeRef = Math.max(timeStart, dt);
   return (time: number) => {
-    if (time < timeStart) {
-      return 0;
+    if (time <= timeRef) {
+      return 1;
     }
-    const spreadingPart = Math.pow(
-      timeStart === 0 ? time : time / timeStart,
-      spreading,
-    );
-    const attenuationPart = Math.exp((time - timeStart) * attenuation);
-    const gain = spreadingPart * attenuationPart;
-    return Number.isFinite(gain) && !Number.isNaN(gain) ? gain : 0;
+    const spreadingPart = Math.pow(time / timeRef, spreading);
+    const attenuationPart = Math.exp((time - timeRef) * attenuation);
+    return capGain(spreadingPart * attenuationPart, maxGain);
   };
 };
 
@@ -25,16 +25,20 @@ export const applySecGain = (
   spreading: number,
   indexTimeStart: number,
   dt: number,
+  maxGainDb: number,
 ) => {
   const result = new Grid2D(data.cols, data.rows);
-  const gain = getSecGain(attenuation, spreading, indexTimeStart * dt);
+  const gain = getSecGain(
+    attenuation,
+    spreading,
+    indexTimeStart * dt,
+    dt,
+    dbToLinear(maxGainDb),
+  );
   for (let row = 0; row < data.rows; row++) {
-    const indexTime = row;
-    const gainRow = gain(indexTime * dt);
+    const gainRow = gain(row * dt);
     for (let col = 0; col < data.cols; col++) {
-      const cell = data.get(col, row);
-      const val = cell * gainRow;
-      result.set(col, row, val);
+      result.set(col, row, data.get(col, row) * gainRow);
     }
   }
   return result;

@@ -57,6 +57,16 @@ class Grid2D {
     return new Grid2D(array.length, array[0].length, array);
   }
 
+  removeColumn(index: number): Grid2D {
+    if (index < 0 || index >= this.cols) {
+      throw new RangeError('Column index is out of bounds');
+    }
+    const result = new Float32Array((this.cols - 1) * this.rows);
+    result.set(this.buf.subarray(0, index * this.rows), 0);
+    result.set(this.buf.subarray((index + 1) * this.rows), index * this.rows);
+    return new Grid2D(this.cols - 1, this.rows, result);
+  }
+
   split(index: number): [Grid2D, Grid2D] {
     if (index < 0 || index > this.cols) {
       throw new RangeError('Split index is out of bounds');

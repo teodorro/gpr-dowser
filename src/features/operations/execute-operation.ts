@@ -65,6 +65,17 @@ export const executeOperation = (
       return {
         bScan: applyRelief(bScan, params.previousPoints, params.points),
       };
+    case OperationTypeList.RemoveAScan: {
+      if (bScan.cols <= 1) {
+        throw new RangeError('Cannot remove the only trace of the radargram');
+      }
+      if (params.index < 0 || params.index >= bScan.cols) {
+        throw new RangeError(
+          `Trace index ${params.index} is outside of the radargram (${bScan.cols} traces)`,
+        );
+      }
+      return { bScan: bScan.removeColumn(params.index) };
+    }
     default:
       return unreachable(params);
   }

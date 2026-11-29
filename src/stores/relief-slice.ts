@@ -21,6 +21,14 @@ export type ReliefSlice = ReliefState & ReliefActions;
 export const mirrorRelief = (relief: ReliefPoints, cols: number) =>
   relief.map(([x, y]): [number, number] => [cols - 1 - x, y]).reverse();
 
+export const removeReliefColumn = (
+  relief: ReliefPoints,
+  index: number,
+): ReliefPoints =>
+  relief
+    .filter(([x]) => x !== index)
+    .map(([x, y]): [number, number] => [x > index ? x - 1 : x, y]);
+
 export const splitRelief = (
   relief: ReliefPoints,
   splitIndex: number,

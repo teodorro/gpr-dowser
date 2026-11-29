@@ -12,6 +12,7 @@ export const OperationTypeList = {
   AddLozaCmpShift: 'add_loza_cmp_shift',
   TurnAroundBscan: 'turn_around_bscan',
   ApplyRelief: 'apply_relief',
+  RemoveAScan: 'remove_ascan',
 } as const;
 
 export type OperationType =
@@ -80,6 +81,12 @@ export type Operation =
       snapshot: Grid2D;
       previousPoints: [number, number][];
       points: [number, number][];
+    }
+  | {
+      type: typeof OperationTypeList.RemoveAScan;
+      snapshot: Grid2D;
+      index: number;
+      relief: [number, number][];
     };
 
 export type ReliefOperation = Extract<

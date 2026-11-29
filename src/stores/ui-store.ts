@@ -10,6 +10,7 @@ type UiState = {
   hyperbolaMode: boolean;
   selectMode: boolean;
   reliefMode: boolean;
+  removeAScanMode: boolean;
   cmpTableVisible: boolean;
   progress: number[];
   inProgress: boolean;
@@ -24,6 +25,7 @@ export const BScanMode = {
   cmp: 'cmp',
   hyperbola: 'hyperbola',
   relief: 'relief',
+  removeAScan: 'removeAScan',
   none: 'none',
 } as const;
 
@@ -53,6 +55,7 @@ const INITIAL_STATE: UiState = {
   hyperbolaMode: false,
   selectMode: false,
   reliefMode: false,
+  removeAScanMode: false,
   cmpTableVisible: true,
   progress: [],
   inProgress: false,
@@ -80,6 +83,7 @@ const useUiBase = create<Ui>((set) => ({
           hyperbolaMode: false,
           selectMode: false,
           reliefMode: false,
+          removeAScanMode: false,
         }));
         break;
       case BScanMode.split:
@@ -90,6 +94,7 @@ const useUiBase = create<Ui>((set) => ({
           hyperbolaMode: false,
           selectMode: false,
           reliefMode: false,
+          removeAScanMode: false,
         }));
         break;
       case BScanMode.cmp:
@@ -100,6 +105,7 @@ const useUiBase = create<Ui>((set) => ({
           hyperbolaMode: false,
           selectMode: false,
           reliefMode: false,
+          removeAScanMode: false,
         }));
         break;
       case BScanMode.hyperbola:
@@ -110,6 +116,7 @@ const useUiBase = create<Ui>((set) => ({
           cmpMode: false,
           selectMode: false,
           reliefMode: false,
+          removeAScanMode: false,
         }));
         break;
       case BScanMode.select:
@@ -120,16 +127,29 @@ const useUiBase = create<Ui>((set) => ({
           cmpMode: false,
           hyperbolaMode: false,
           reliefMode: false,
+          removeAScanMode: false,
         }));
         break;
       case BScanMode.relief:
         set((s) => ({
           ...s,
           reliefMode: true,
+          removeAScanMode: false,
           splitBScanMode: false,
           cmpMode: false,
           hyperbolaMode: false,
           selectMode: false,
+        }));
+        break;
+      case BScanMode.removeAScan:
+        set((s) => ({
+          ...s,
+          removeAScanMode: true,
+          splitBScanMode: false,
+          cmpMode: false,
+          hyperbolaMode: false,
+          selectMode: false,
+          reliefMode: false,
         }));
         break;
       default:

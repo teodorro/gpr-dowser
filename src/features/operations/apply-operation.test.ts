@@ -17,6 +17,7 @@ import {
   transferOperations,
 } from './apply-operation';
 import { executeOperation } from './execute-operation';
+import { useUndoRedo } from '@/features/sidebar/undo-redo/use-undo-redo';
 
 const COLS = 6;
 const ROWS = 8;
@@ -91,6 +92,7 @@ const SOURCE_OPERATIONS: { [T in OperationType]: Operation & { type: T } } = {
       [5, 2],
     ],
   },
+  remove_ascan: { type: 'remove_ascan', snapshot, index: 2, relief: [] },
 };
 
 afterEach(() => {
@@ -204,6 +206,43 @@ describe('transferOperations', () => {
     expect(target.getState().position).toBe(1);
     expect(useUiStore.getState().transfer).toBeNull();
     expect(useUiStore.getState().operationsBusy).toBe(false);
+  });
+
+  it('removes a trace and restores it on undo, removes again on redo', async () => {
+    const relief: [number, number][] = [
+      [0, 1],
+      [2, 3],
+      [5, 4],
+    ];
+    const target = createStore('target', relief);
+    const original = target.getState().bScan;
+    const { handleUndo, handleRedo } = useUndoRedo(target);
+
+    expect(await runOperation(target, { type: 'remove_ascan', index: 2 })).toBe(
+      true,
+    );
+
+    const removed = target.getState().bScan;
+    expect(removed.cols).toBe(COLS - 1);
+    expect(removed.getColumn(1)).toEqual(original.getColumn(1));
+    expect(removed.getColumn(2)).toEqual(original.getColumn(3));
+    expect(target.getState().relief).toEqual([
+      [0, 1],
+      [4, 4],
+    ]);
+
+    handleUndo();
+    expect(target.getState().position).toBe(0);
+    expect(target.getState().bScan.toArray()).toEqual(original.toArray());
+    expect(target.getState().relief).toEqual(relief);
+
+    handleRedo();
+    expect(target.getState().position).toBe(1);
+    expect(target.getState().bScan.toArray()).toEqual(removed.toArray());
+    expect(target.getState().relief).toEqual([
+      [0, 1],
+      [4, 4],
+    ]);
   });
 
   it('does not start while another operation is running', async () => {

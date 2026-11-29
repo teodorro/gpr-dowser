@@ -15,6 +15,7 @@ export type GainOperation =
       exponent: number;
       timeStartIndex: number;
       dt: number;
+      maxGainDb: number;
     }
   | {
       type: typeof GainType.Sec;
@@ -22,6 +23,7 @@ export type GainOperation =
       attenuation: number;
       timeStartIndex: number;
       dt: number;
+      maxGainDb: number;
     }
   | {
       type: typeof GainType.Agc;
@@ -32,5 +34,4 @@ export type GainOperation =
       type: typeof GainType.Log;
     };
 // | { type: 'power'; exponent: number }
-// | { type: 'AGC'; windowSize: number }
 // | { type: 'user-defined'; points: [number, number][] };

@@ -16,6 +16,7 @@ const applyGain = (data: Grid2D, gain: GainOperation) => {
         gain.exponent,
         gain.timeStartIndex,
         gain.dt,
+        gain.maxGainDb,
       );
     case GainType.Sec:
       return applySecGain(
@@ -24,9 +25,10 @@ const applyGain = (data: Grid2D, gain: GainOperation) => {
         gain.spreading,
         gain.timeStartIndex,
         gain.dt,
+        gain.maxGainDb,
       );
     case GainType.Agc:
-      return applyAgcGain(data, gain.windowSize);
+      return applyAgcGain(data, gain.windowSize, gain.dt);
     case GainType.Log:
       return applyLogGain(data);
     default:
