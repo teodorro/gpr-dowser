@@ -28,7 +28,7 @@ const applyGain = (data: Grid2D, gain: GainOperation) => {
         gain.maxGainDb,
       );
     case GainType.Agc:
-      return applyAgcGain(data, gain.windowSize, gain.dt);
+      return applyAgcGain(data, gain.windowSize, gain.dt, gain.isLog);
     case GainType.Log:
       return applyLogGain(data);
     default:

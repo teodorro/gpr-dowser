@@ -151,6 +151,8 @@ i18n.use(initReactI18next).init({
         OperationFailed: 'Operation failed',
         OperationsTransferred: 'Operations performed',
         SelectAll: 'Select all',
+        LogGain: 'Logarithmic amplitude',
+        AgcLog: 'Log',
       },
     },
     ru: {
@@ -294,6 +296,8 @@ i18n.use(initReactI18next).init({
         OperationFailed: 'Не удалось выполнить операцию',
         OperationsTransferred: 'Выполнено операций',
         SelectAll: 'Выбрать все',
+        LogGain: 'Логарифмическая амплитуда',
+        AgcLog: 'Логарифм',
       },
     },
   },

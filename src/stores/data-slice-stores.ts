@@ -15,6 +15,7 @@ import {
   splitRelief,
   type ReliefSlice,
 } from './relief-slice';
+import { GainType } from '@/features/sidebar/gain/gain.types';
 
 type DataSliceStore = { id: string } & FileSlice &
   DataSlice &
@@ -100,7 +101,7 @@ export const createDataSliceStore = (
     indexSelectedAscan: options.indexSelectedAscan ?? 0,
     pointAspectRatioWidth: options.pointAspectRatioWidth ?? 1,
     pointAspectRatioHeight: options.pointAspectRatioHeight ?? 1,
-    gain: options.gain ?? { type: 'constant' },
+    gain: options.gain ?? { type: GainType.Log },
     setDisplayBuffer: (displayBuffer) => set({ displayBuffer }),
     setScale: (scale) => set({ scale }),
     setShift: (shiftX, shiftY) => set({ shiftX, shiftY }),

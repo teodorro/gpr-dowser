@@ -29,6 +29,7 @@ export type GainOperation =
       type: typeof GainType.Agc;
       windowSize: number;
       dt: number;
+      isLog: boolean;
     }
   | {
       type: typeof GainType.Log;

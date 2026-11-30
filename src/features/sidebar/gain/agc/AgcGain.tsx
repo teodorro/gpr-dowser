@@ -4,7 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { useStore } from 'zustand';
 import { GainType, type GainOperation } from '../gain.types';
 import { useCallback, useEffect, useState } from 'react';
-import { FieldError, FieldTitle } from '@/components/ui/field';
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+  FieldTitle,
+} from '@/components/ui/field';
+import { Checkbox } from '@/components/ui/checkbox';
 import { isValidNumber } from '../gain.utils';
 import { cn } from '@/lib/utils';
 import GainFloatInput from '../GainFloatInput';
@@ -23,6 +29,11 @@ export default function AgcGain() {
 
 const DEFAULT_WINDOW_SIZE = '40';
 
+type Values = {
+  windowSize: string;
+  isLog: boolean;
+};
+
 function AgcGainInternal({ store }: { store: DataStore }) {
   const { t } = useTranslation();
 
@@ -32,8 +43,16 @@ function AgcGainInternal({ store }: { store: DataStore }) {
   const dt = useStore(store, (state) => state.dt);
   const isActive = gain.type === GainType.Agc;
 
-  const [windowSize, setWindowSize] = useState<string>(() =>
-    gain.type === GainType.Agc ? String(gain.windowSize) : DEFAULT_WINDOW_SIZE,
+  const [values, setValues] = useState<Values>(() =>
+    gain.type === GainType.Agc
+      ? {
+          windowSize: String(gain.windowSize),
+          isLog: gain.isLog,
+        }
+      : {
+          windowSize: DEFAULT_WINDOW_SIZE,
+          isLog: true,
+        },
   );
   const [showError, setShowError] = useState(false);
 
@@ -46,27 +65,33 @@ function AgcGainInternal({ store }: { store: DataStore }) {
   );
 
   const toGain = useCallback(
-    (value: string): GainOperation | null =>
-      isWindowSizeValid(value)
-        ? { type: GainType.Agc, windowSize: Number(value), dt }
+    (value: Values): GainOperation | null =>
+      isWindowSizeValid(value.windowSize)
+        ? {
+            type: GainType.Agc,
+            windowSize: Number(value.windowSize),
+            dt,
+            isLog: value.isLog,
+          }
         : null,
     [dt, isWindowSizeValid],
   );
 
-  const update = (value: string) => {
-    setWindowSize(value);
+  const update = (patch: Partial<Values>) => {
+    const next = { ...values, ...patch };
+    setValues(next);
     setShowError(false);
-    const nextGain = toGain(value);
+    const nextGain = toGain(next);
     if (nextGain) setGain(nextGain);
   };
 
   useEffect(() => {
     if (gain.type !== GainType.Agc || gain.dt === dt) return;
-    const nextGain = toGain(windowSize);
+    const nextGain = toGain(values);
     if (nextGain) setGain(nextGain);
-  }, [dt, gain, setGain, toGain, windowSize]);
+  }, [dt, gain, setGain, toGain, values]);
 
-  const windowSizeInvalid = !isWindowSizeValid(windowSize);
+  const windowSizeInvalid = !isWindowSizeValid(values.windowSize);
 
   return (
     <div
@@ -78,7 +103,7 @@ function AgcGainInternal({ store }: { store: DataStore }) {
       )}
       onClick={() => {
         if (isActive) return;
-        const nextGain = toGain(windowSize);
+        const nextGain = toGain(values);
         if (nextGain) setGain(nextGain);
       }}
     >
@@ -92,17 +117,27 @@ function AgcGainInternal({ store }: { store: DataStore }) {
           )}
         </div>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 ">
         <GainFloatInput
           id="agc-window"
           label={t('AgcWindow')}
-          value={windowSize}
+          value={values.windowSize}
           invalid={showError && windowSizeInvalid}
           step={dt}
           max={bScan.rows * dt}
-          onValueChange={update}
+          onValueChange={(value) => update({ windowSize: value })}
           onBlur={() => setShowError(true)}
         />
+        <Field orientation="horizontal" className="ml-2">
+          <Checkbox
+            id="agc-log"
+            checked={values.isLog}
+            onCheckedChange={() => {
+              update({ isLog: !values.isLog });
+            }}
+          />
+          <FieldLabel>{t('AgcLog')}</FieldLabel>
+        </Field>
       </div>
     </div>
   );

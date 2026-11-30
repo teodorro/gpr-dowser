@@ -36,7 +36,7 @@ function LogGainInternal({ store }: { store: DataStore }) {
         if (!isActive) setGain({ type: GainType.Log });
       }}
     >
-      <FieldTitle className="ml-2">{t('LogGain')}</FieldTitle>
+      <FieldTitle className="m-2">{t('LogGain')}</FieldTitle>
     </div>
   );
 }
