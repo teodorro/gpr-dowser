@@ -1,5 +1,6 @@
 import { createSelectors } from '@/shared/create-selectors';
 import { create } from 'zustand';
+import { DEFAULT_DISPLAY_PERCENTILE } from '@/visual/display-range';
 
 export const DEFAULT_DELTA_TO_UPDATE_LAYER = 10;
 
@@ -15,6 +16,8 @@ type VisualState = {
   showDepthAxis: boolean;
   showIntervalLines: boolean;
   showTotalLines: boolean;
+  /** Percentile of |amplitude| mapped to the ends of the palette. */
+  displayPercentile: number;
 };
 
 type VisualActions = {
@@ -29,6 +32,7 @@ type VisualActions = {
   setShowDepthAxis: (showDepthAxis: boolean) => void;
   setShowIntervalLines: (showIntervalLines: boolean) => void;
   setShowTotalLines: (showTotalLines: boolean) => void;
+  setDisplayPercentile: (displayPercentile: number) => void;
 };
 
 type VisualStore = VisualState & VisualActions;
@@ -46,6 +50,7 @@ const INITIAL_STATE: VisualState = {
   showDepthAxis: true,
   showIntervalLines: true,
   showTotalLines: true,
+  displayPercentile: DEFAULT_DISPLAY_PERCENTILE,
 };
 
 const useVisualBase = create<VisualStore>((set) => ({
@@ -66,6 +71,8 @@ const useVisualBase = create<VisualStore>((set) => ({
     set({ showIntervalLines: showIntervalLines }),
   setShowTotalLines: (showTotalLines: boolean) =>
     set({ showTotalLines: showTotalLines }),
+  setDisplayPercentile: (displayPercentile: number) =>
+    set({ displayPercentile }),
 }));
 
 const useVisualStore = createSelectors(useVisualBase);

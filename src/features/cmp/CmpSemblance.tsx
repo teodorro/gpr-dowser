@@ -10,7 +10,11 @@ import useUiStore from '@/stores/ui-store';
 import useVisualStore from '@/stores/visual-store';
 import clamp from '@/visual/clamp';
 import getPalette from '@/visual/get-palette';
-import * as d3 from 'd3';
+import {
+  bufferToImageData,
+  displayAmplitude,
+  sortedAbsSample,
+} from '@/visual/display-range';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from 'zustand';
@@ -67,6 +71,7 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
 
   const deltaToUpdateLayer = useVisualStore.use.deltaToUpdateLayer();
   const selectedPalette = useVisualStore.use.selectedPalette();
+  const displayPercentile = useVisualStore.use.displayPercentile();
 
   const setInProgress = useUiStore.use.setInProgress();
   const addProgress = useUiStore.use.addProgress();
@@ -103,9 +108,14 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
     state.setCmpShift(state.cmpShiftX + dx, state.cmpShiftY + dy);
   }, [store]);
 
-  const valueRange = useMemo(
-    () => d3.extent(cmpDisplayBuffer.buffer),
+  // Sorted once per buffer; the contrast slider then only does a lookup.
+  const sortedAbs = useMemo(
+    () => sortedAbsSample(cmpDisplayBuffer.buffer),
     [cmpDisplayBuffer],
+  );
+  const amplitude = useMemo(
+    () => displayAmplitude(sortedAbs, displayPercentile),
+    [sortedAbs, displayPercentile],
   );
 
   const dims = useMemo(() => {
@@ -161,38 +171,15 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
 
   const convertDisplayBufferToImageData = useCallback((): ImageData | null => {
     const { rows, cols } = dims;
-    const min = valueRange.length > 0 ? valueRange[0] : Infinity;
-    const max = valueRange.length > 0 ? valueRange[1] : -Infinity;
-    if (
-      !rows ||
-      !cols ||
-      !Number.isFinite(min) ||
-      !Number.isFinite(max) ||
-      min == null ||
-      max == null
-    ) {
-      return null;
-    }
-
-    const inv = 1 / (max - min);
-
-    const img = new ImageData(cols, rows);
-    const data = img.data;
-    let p = 0;
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        const v = cmpDisplayBuffer.buffer[x * rows + y];
-        const t = clamp((v - min) * inv, 0, 1);
-        const idx = (t * 255) | 0;
-        const o = idx * 4;
-        data[p++] = palette[o + 0];
-        data[p++] = palette[o + 1];
-        data[p++] = palette[o + 2];
-        data[p++] = 255;
-      }
-    }
-    return img;
-  }, [cmpDisplayBuffer.buffer, dims, valueRange, palette]);
+    if (!rows || !cols) return null;
+    return bufferToImageData(
+      cmpDisplayBuffer.buffer,
+      rows,
+      cols,
+      amplitude,
+      palette,
+    );
+  }, [cmpDisplayBuffer.buffer, dims, amplitude, palette]);
 
   const toViewportLocal = (e: MouseEvent, canvas: HTMLCanvasElement) => {
     const rect = canvas.getBoundingClientRect();
@@ -320,7 +307,7 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
   }, [
     dims.rows,
     dims.cols,
-    valueRange,
+    amplitude,
     palette,
     cmpScale,
     cmpShiftX,

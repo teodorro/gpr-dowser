@@ -11,13 +11,6 @@ export type GainTypeList = (typeof GainType)[keyof typeof GainType];
 export type GainOperation =
   | { type: typeof GainType.Constant }
   | {
-      type: typeof GainType.Exponential;
-      exponent: number;
-      timeStartIndex: number;
-      dt: number;
-      maxGainDb: number;
-    }
-  | {
       type: typeof GainType.Sec;
       spreading: number;
       attenuation: number;

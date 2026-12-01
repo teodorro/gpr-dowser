@@ -9,6 +9,7 @@ import ShowTotalLines from './ShowTotalLines';
 import ShowIntervalLines from './ShowIntervalLines';
 import PointAspectRatio from './PointAspectRatio';
 import { Separator } from '@/components/ui/separator';
+import DisplayContrast from './DisplayContrast';
 
 export default function VisualSettings() {
   const cmpMode = useUiStore.use.cmpMode();
@@ -16,6 +17,8 @@ export default function VisualSettings() {
   const { t } = useTranslation();
   return (
     <div>
+      <DisplayContrast />
+      <Separator />
       <PointAspectRatio />
       <Separator />
       <ShowDepthAxis />

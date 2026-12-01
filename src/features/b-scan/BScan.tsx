@@ -8,7 +8,11 @@ import {
 import useFileRegistryStore from '@/stores/file-registry-store';
 import clamp from '@/visual/clamp';
 import getPalette from '@/visual/get-palette';
-import * as d3 from 'd3';
+import {
+  bufferToImageData,
+  displayAmplitude,
+  sortedAbsSample,
+} from '@/visual/display-range';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useStore } from 'zustand';
 import { selectScaleX, selectScaleY } from '@/stores/visual-slice';
@@ -51,6 +55,7 @@ function BScanInternal({ store }: { store: DataStore }) {
 
   const selectedFileId = useFileRegistryStore.use.selectedFileId();
   const selectedPalette = useVisualStore.use.selectedPalette();
+  const displayPercentile = useVisualStore.use.displayPercentile();
   const splitBscanMode = useUiStore.use.splitBScanMode();
   const setBScanMode = useUiStore.use.setBScanMode();
   const cmpMode = useUiStore.use.cmpMode();
@@ -108,9 +113,14 @@ function BScanInternal({ store }: { store: DataStore }) {
 
   const palette = useMemo(() => getPalette(selectedPalette), [selectedPalette]);
 
-  const valueRange = useMemo(
-    () => d3.extent(displayBuffer.buffer),
+  // Sorted once per buffer; the contrast slider then only does a lookup.
+  const sortedAbs = useMemo(
+    () => sortedAbsSample(displayBuffer.buffer),
     [displayBuffer],
+  );
+  const amplitude = useMemo(
+    () => displayAmplitude(sortedAbs, displayPercentile),
+    [sortedAbs, displayPercentile],
   );
 
   const dims = useMemo(() => {
@@ -168,38 +178,15 @@ function BScanInternal({ store }: { store: DataStore }) {
 
   const convertDisplayBufferToImageData = useCallback((): ImageData | null => {
     const { rows, cols } = dims;
-    const min = valueRange.length > 0 ? valueRange[0] : Infinity;
-    const max = valueRange.length > 0 ? valueRange[1] : -Infinity;
-    if (
-      !rows ||
-      !cols ||
-      !Number.isFinite(min) ||
-      !Number.isFinite(max) ||
-      min == null ||
-      max == null
-    ) {
-      return null;
-    }
-
-    const inv = 1 / (max - min);
-
-    const img = new ImageData(cols, rows);
-    const data = img.data;
-    let p = 0;
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        const v = displayBuffer.buffer[x * rows + y];
-        const t = clamp((v - min) * inv, 0, 1);
-        const idx = (t * 255) | 0;
-        const o = idx * 4;
-        data[p++] = palette[o + 0];
-        data[p++] = palette[o + 1];
-        data[p++] = palette[o + 2];
-        data[p++] = 255;
-      }
-    }
-    return img;
-  }, [displayBuffer.buffer, dims, valueRange, palette]);
+    if (!rows || !cols) return null;
+    return bufferToImageData(
+      displayBuffer.buffer,
+      rows,
+      cols,
+      amplitude,
+      palette,
+    );
+  }, [displayBuffer.buffer, dims, amplitude, palette]);
 
   const toViewportLocal = (e: MouseEvent, canvas: HTMLCanvasElement) => {
     const rect = canvas.getBoundingClientRect();
@@ -267,7 +254,7 @@ function BScanInternal({ store }: { store: DataStore }) {
   }, [
     dims.rows,
     dims.cols,
-    valueRange,
+    amplitude,
     palette,
     shiftX,
     shiftY,

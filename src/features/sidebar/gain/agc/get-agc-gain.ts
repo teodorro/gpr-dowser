@@ -13,7 +13,6 @@ export const applyAgcGain = (
   data: Grid2D,
   windowSize: number,
   dt: number,
-  isLog: boolean,
 ): Grid2D => {
   const { rows, cols } = data;
   const result = new Grid2D(cols, rows);
@@ -34,10 +33,10 @@ export const applyAgcGain = (
       const meanSquare = (prefix[hi + 1] - prefix[lo]) / (hi - lo + 1);
       if (meanSquare > 0) {
         const value = src[offset + row] / Math.sqrt(meanSquare);
-        const logValue = isLog
-          ? Math.sign(value) * Math.log(Math.abs(value) * 2 + 1)
-          : value;
-        dst[offset + row] = logValue;
+        // const logValue = isLog
+        //   ? Math.sign(value) * Math.log(Math.abs(value) * 2 + 1)
+        //   : value;
+        dst[offset + row] = value;
       } else {
         dst[offset + row] = 0;
       }

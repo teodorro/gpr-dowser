@@ -13,7 +13,7 @@ const naiveAgc = (trace: number[], half: number) =>
   });
 
 const runAgc = (traces: number[][], windowSize: number, dt = 1) =>
-  applyAgcGain(Grid2D.fromArray(traces), windowSize, dt, false).toArray();
+  applyAgcGain(Grid2D.fromArray(traces), windowSize, dt).toArray();
 
 describe('agcWindowSamples', () => {
   it('converts time to an odd sample count', () => {

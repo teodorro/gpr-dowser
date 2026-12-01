@@ -4,13 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useStore } from 'zustand';
 import { GainType, type GainOperation } from '../gain.types';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-  FieldTitle,
-} from '@/components/ui/field';
-import { Checkbox } from '@/components/ui/checkbox';
+import { FieldError, FieldTitle } from '@/components/ui/field';
 import { isValidNumber } from '../gain.utils';
 import { cn } from '@/lib/utils';
 import GainFloatInput from '../GainFloatInput';
@@ -128,7 +122,7 @@ function AgcGainInternal({ store }: { store: DataStore }) {
           onValueChange={(value) => update({ windowSize: value })}
           onBlur={() => setShowError(true)}
         />
-        <Field orientation="horizontal" className="ml-2">
+        {/* <Field orientation="horizontal" className="ml-2">
           <Checkbox
             id="agc-log"
             checked={values.isLog}
@@ -137,7 +131,7 @@ function AgcGainInternal({ store }: { store: DataStore }) {
             }}
           />
           <FieldLabel>{t('AgcLog')}</FieldLabel>
-        </Field>
+        </Field> */}
       </div>
     </div>
   );
