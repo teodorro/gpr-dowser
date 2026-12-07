@@ -6,6 +6,7 @@ import {
   RulerDimensionLineIcon,
   WallpaperIcon,
   ChartNoAxesColumnIncreasingIcon,
+  BoxIcon,
 } from 'lucide-react';
 import useUiStore from '@/stores/ui-store';
 import UnitsMeasurement from './units-of-measurement/UnitsMeasurement';
@@ -15,12 +16,14 @@ import UndoRedo from './undo-redo/UndoRedo';
 import CmpSettings from './cmp/CmpSettings';
 import VisualSettings from './visual/VisualSettings';
 import Gain from './gain/Gain';
+import ThreeDSettings from './threeD/ThreeDSettings';
 
 const Sidebar = () => {
   const { sideBarVisible } = useUiStore();
   const { t } = useTranslation();
   const cmpMode = useUiStore.use.cmpMode();
   const reliefMode = useUiStore.use.reliefMode();
+  const threeDMode = useUiStore.use.threeDMode();
 
   if (!sideBarVisible) return null;
 
@@ -61,6 +64,15 @@ const Sidebar = () => {
           expanded={cmpMode}
         >
           <CmpSettings />
+        </NavItem>
+
+        <NavItem
+          icon={<BoxIcon />}
+          label={t('3D')}
+          disabled={!threeDMode}
+          expanded={threeDMode}
+        >
+          <ThreeDSettings />
         </NavItem>
       </nav>
     </div>

@@ -11,6 +11,7 @@ type UiState = {
   selectMode: boolean;
   reliefMode: boolean;
   removeAScanMode: boolean;
+  threeDMode: boolean;
   cmpTableVisible: boolean;
   progress: number[];
   inProgress: boolean;
@@ -26,6 +27,7 @@ export const BScanMode = {
   hyperbola: 'hyperbola',
   relief: 'relief',
   removeAScan: 'removeAScan',
+  threeD: 'threeD',
   none: 'none',
 } as const;
 
@@ -35,7 +37,6 @@ type UiActions = {
   setSideBarVisible: (visible: boolean) => void;
   setAScanVisible: (visible: boolean) => void;
   setBScanMode: (mode: BScanMode) => void;
-  setSelectMode: (mode: boolean) => void;
   setCmpTableVisible: (visible: boolean) => void;
   addProgress: (progress: number) => void;
   clearProgress: () => void;
@@ -56,6 +57,7 @@ const INITIAL_STATE: UiState = {
   selectMode: false,
   reliefMode: false,
   removeAScanMode: false,
+  threeDMode: false,
   cmpTableVisible: true,
   progress: [],
   inProgress: false,
@@ -84,6 +86,7 @@ const useUiBase = create<Ui>((set) => ({
           selectMode: false,
           reliefMode: false,
           removeAScanMode: false,
+          threeDMode: false,
         }));
         break;
       case BScanMode.split:
@@ -95,6 +98,7 @@ const useUiBase = create<Ui>((set) => ({
           selectMode: false,
           reliefMode: false,
           removeAScanMode: false,
+          threeDMode: false,
         }));
         break;
       case BScanMode.cmp:
@@ -106,6 +110,7 @@ const useUiBase = create<Ui>((set) => ({
           selectMode: false,
           reliefMode: false,
           removeAScanMode: false,
+          threeDMode: false,
         }));
         break;
       case BScanMode.hyperbola:
@@ -117,6 +122,7 @@ const useUiBase = create<Ui>((set) => ({
           selectMode: false,
           reliefMode: false,
           removeAScanMode: false,
+          threeDMode: false,
         }));
         break;
       case BScanMode.select:
@@ -128,6 +134,7 @@ const useUiBase = create<Ui>((set) => ({
           hyperbolaMode: false,
           reliefMode: false,
           removeAScanMode: false,
+          threeDMode: false,
         }));
         break;
       case BScanMode.relief:
@@ -139,6 +146,7 @@ const useUiBase = create<Ui>((set) => ({
           cmpMode: false,
           hyperbolaMode: false,
           selectMode: false,
+          threeDMode: false,
         }));
         break;
       case BScanMode.removeAScan:
@@ -150,17 +158,24 @@ const useUiBase = create<Ui>((set) => ({
           hyperbolaMode: false,
           selectMode: false,
           reliefMode: false,
+          threeDMode: false,
+        }));
+        break;
+      case BScanMode.threeD:
+        set((s) => ({
+          ...s,
+          threeDMode: true,
+          splitBScanMode: false,
+          cmpMode: false,
+          hyperbolaMode: false,
+          selectMode: false,
+          reliefMode: false,
+          removeAScanMode: false,
         }));
         break;
       default:
         unreachable(mode);
     }
-  },
-  setSelectMode: (mode: boolean) => {
-    set((s) => ({ ...s, selectMode: mode }));
-  },
-  setReliefMode: (mode: boolean) => {
-    set((s) => ({ ...s, reliefMode: mode }));
   },
   setCmpTableVisible: (visible: boolean) => {
     set((s) => ({ ...s, cmpTableVisible: visible }));

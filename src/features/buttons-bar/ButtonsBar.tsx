@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import {
   ArrowUpWideNarrowIcon,
+  BoxIcon,
   DownloadIcon,
   DraftingCompassIcon,
   FolderOpenIcon,
@@ -70,6 +71,7 @@ function ButtonsBarInternal({
     cmpMode,
     hyperbolaMode,
     reliefMode,
+    threeDMode,
     removeAScanMode,
     selectMode,
     sideBarVisible,
@@ -409,6 +411,24 @@ function ButtonsBarInternal({
         </TooltipTrigger>
         <TooltipContent>
           <p>{t('ReliefMode')}</p>
+        </TooltipContent>
+      </Tooltip>
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() =>
+              setBScanMode(threeDMode ? BScanMode.none : BScanMode.threeD)
+            }
+            className={threeDMode ? 'border-primary border-2' : ''}
+          >
+            <BoxIcon className="w-4 h-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>{t('3D')}</p>
         </TooltipContent>
       </Tooltip>
     </div>
