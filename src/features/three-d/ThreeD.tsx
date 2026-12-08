@@ -62,13 +62,10 @@ export default function ThreeD() {
 
   return (
     <div
-      className="relative grid items-center min-h-[min(60dvh,30rem)] bg-black border-2 border-red-500"
+      className="relative flex-1 min-w-0 min-h-0 overflow-hidden bg-black"
       aria-label="Volume viewport"
     >
-      <div
-        className="absolute inset-0 block w-full h-full border-2 border-blue-500"
-        ref={hostRef}
-      />
+      <div className="absolute inset-0" ref={hostRef} />
       {status.kind === 'loading' && (
         <p
           // className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white"

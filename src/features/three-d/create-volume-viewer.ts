@@ -10,6 +10,10 @@ export function createVolumeViewer(host: HTMLDivElement) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'Interactive 3D rendering of a stent');
+  // setSize(..., false) leaves CSS alone, so the canvas must fill the host itself.
+  canvas.style.display = 'block';
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
   const context = canvas.getContext('webgl2');
   if (!context) {
     throw new Error(
