@@ -16,7 +16,7 @@ import UndoRedo from './undo-redo/UndoRedo';
 import CmpSettings from './cmp/CmpSettings';
 import VisualSettings from './visual/VisualSettings';
 import Gain from './gain/Gain';
-import ThreeDSettings from './threeD/ThreeDSettings';
+import ThreeDSettings from './three-d/ThreeDSettings';
 
 const Sidebar = () => {
   const { sideBarVisible } = useUiStore();
