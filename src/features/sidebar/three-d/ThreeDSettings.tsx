@@ -50,14 +50,11 @@ export default function ThreeDSettings() {
   const selectedIds = useThreeDStore.use.selectedIds();
   const setSelectedIds = useThreeDStore.use.setSelectedIds();
 
-  const selectedOpenIds = useMemo(() => {
-    const open = new Set(fileIds);
-    return new Set(selectedIds.filter((id) => open.has(id)));
-  }, [fileIds, selectedIds]);
+  const selected = useMemo(() => new Set(selectedIds), [selectedIds]);
 
   const allSelected =
-    scans.length > 0 && scans.every((scan) => selectedOpenIds.has(scan.id));
-  const noneSelected = !scans.some((scan) => selectedOpenIds.has(scan.id));
+    scans.length > 0 && scans.every((scan) => selected.has(scan.id));
+  const noneSelected = selectedIds.length === 0;
 
   const commitSelection = (selected: ReadonlySet<string>) => {
     setSelectedIds(orderedIds.filter((id) => selected.has(id)));
@@ -72,7 +69,7 @@ export default function ThreeDSettings() {
   };
 
   const toggleOne = (id: string, checked: boolean) => {
-    const next = new Set(selectedOpenIds);
+    const next = new Set(selected);
     if (checked) next.add(id);
     else next.delete(id);
     commitSelection(next);
@@ -94,7 +91,7 @@ export default function ThreeDSettings() {
     const next = moveToGap(orderedIds, from, gap);
     if (!next) return;
     setOrder(next);
-    setSelectedIds(next.filter((id) => selectedOpenIds.has(id)));
+    setSelectedIds(next.filter((id) => selected.has(id)));
   };
 
   const endDrag = () => {
@@ -211,7 +208,7 @@ export default function ThreeDSettings() {
               >
                 <Checkbox
                   id={`three-d-scan-${scan.id}`}
-                  checked={selectedOpenIds.has(scan.id)}
+                  checked={selected.has(scan.id)}
                   onCheckedChange={(checked) =>
                     toggleOne(scan.id, checked === true)
                   }

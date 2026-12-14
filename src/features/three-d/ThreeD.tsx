@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dataSliceStores } from '@/stores/data-slice-stores';
-import useFileRegistryStore from '@/stores/file-registry-store';
 import useThreeDStore from '@/stores/three-d-store';
 import applyGain from '../sidebar/gain/apply-gain';
 import { defaultVolumeSettings } from './volume-settings';
@@ -21,7 +20,6 @@ export default function ThreeD() {
   const [status, setStatus] = useState<ViewerStatus>({ kind: 'loading' });
 
   const selectedIds = useThreeDStore.use.selectedIds();
-  const fileIds = useFileRegistryStore.use.fileIds();
   const [hasVolume, setHasVolume] = useState(false);
 
   useEffect(() => {
@@ -58,14 +56,10 @@ export default function ThreeD() {
     if (status.kind === 'ready') viewerRef.current?.setSettings(settings);
   }, [settings, status.kind]);
 
-  // Rebuild the volume whenever the selection, its order, or the data or
-  // gain of a selected B-scan changes.
   useEffect(() => {
     if (status.kind !== 'ready') return;
 
-    const open = new Set(fileIds);
     const stores = selectedIds
-      .filter((id) => open.has(id))
       .map((id) => dataSliceStores.get(id))
       .filter((store) => store !== undefined);
 
@@ -90,7 +84,7 @@ export default function ThreeD() {
     return () => {
       for (const unsubscribe of unsubscribes) unsubscribe();
     };
-  }, [fileIds, selectedIds, status.kind]);
+  }, [selectedIds, status.kind]);
 
   return (
     <div

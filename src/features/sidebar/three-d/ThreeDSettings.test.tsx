@@ -88,11 +88,12 @@ describe('ThreeDSettings', () => {
     fireEvent.click(screen.getByRole('button', { name: 'SelectAll' }));
 
     act(() => {
-      useFileRegistryStore.setState({ fileIds: ['a'], selectedFileId: 'a' });
+      useFileRegistryStore.getState().removeFile('b');
     });
 
     expect(screen.queryByRole('checkbox', { name: 'Line B' })).toBeNull();
     expectChecked('Line A', true);
+    expect(useThreeDStore.getState().selectedIds).toEqual(['a']);
   });
 
   function labels() {

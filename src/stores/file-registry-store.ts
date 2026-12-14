@@ -1,5 +1,6 @@
 import { createSelectors } from '@/shared/create-selectors';
 import { create } from 'zustand';
+import useThreeDStore from './three-d-store';
 
 type FileRegistryState = {
   fileIds: string[];
@@ -27,6 +28,7 @@ const useFileRegistryBase = create<FileRegistry>((set, get) => ({
     set((s) => (select ? { ...s, selectedFileId: id } : s));
   },
   removeFile: (id) => {
+    useThreeDStore.getState().deselect(id);
     const { selectedFileId, fileIds } = get();
     if (selectedFileId === id) {
       if (fileIds.length > 1) {

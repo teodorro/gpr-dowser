@@ -7,6 +7,7 @@ type ThreeDState = {
 
 type ThreeDActions = {
   setSelectedIds: (ids: string[]) => void;
+  deselect: (id: string) => void;
 };
 
 type ThreeDStore = ThreeDState & ThreeDActions;
@@ -20,6 +21,13 @@ const useThreeDBase = create<ThreeDStore>((set) => ({
 
   setSelectedIds: (ids: string[]) => {
     set((state) => ({ ...state, selectedIds: ids }));
+  },
+  deselect: (id: string) => {
+    set((state) =>
+      state.selectedIds.includes(id)
+        ? { ...state, selectedIds: state.selectedIds.filter((s) => s !== id) }
+        : state,
+    );
   },
 }));
 
