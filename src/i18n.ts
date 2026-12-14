@@ -154,6 +154,8 @@ i18n.use(initReactI18next).init({
         OperationsTransferred: 'Operations performed',
         SelectAll: 'Select all',
         DeselectAll: 'Deselect all',
+        Loading3D: 'Loading 3D view…',
+        Select3DBScans: 'Select B-scans in the sidebar to build the 3D view',
         Reorder: 'Reorder',
         ReorderHint: 'Drag to reorder, or focus and press ↑ / ↓',
         LogGain: 'Logarithmic amplitude',
@@ -304,6 +306,9 @@ i18n.use(initReactI18next).init({
         OperationsTransferred: 'Выполнено операций',
         SelectAll: 'Выбрать все',
         DeselectAll: 'Снять выделение',
+        Loading3D: 'Загрузка 3D-вида…',
+        Select3DBScans:
+          'Выберите B-сканы на боковой панели, чтобы построить 3D-вид',
         Reorder: 'Переместить',
         ReorderHint: 'Перетащите для изменения порядка или нажмите ↑ / ↓',
         LogGain: 'Логарифмическая амплитуда',

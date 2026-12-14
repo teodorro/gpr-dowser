@@ -13,6 +13,7 @@ import {
   dataSliceStores,
 } from '@/stores/data-slice-stores';
 import useFileRegistryStore from '@/stores/file-registry-store';
+import useThreeDStore from '@/stores/three-d-store';
 import ThreeDSettings from './ThreeDSettings';
 
 vi.mock('react-i18next', () => ({
@@ -52,6 +53,7 @@ describe('ThreeDSettings', () => {
     cleanup();
     dataSliceStores.clear();
     useFileRegistryStore.setState({ fileIds: [], selectedFileId: undefined });
+    useThreeDStore.setState({ selectedIds: [] });
   });
 
   it('lists opened B-scans and selects or clears every one', () => {
