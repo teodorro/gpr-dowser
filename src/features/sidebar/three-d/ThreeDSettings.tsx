@@ -4,6 +4,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { dataSliceStores } from '@/stores/data-slice-stores';
 import useFileRegistryStore from '@/stores/file-registry-store';
+import useThreeDStore from '@/stores/three-d-store';
 import { GripVertical } from 'lucide-react';
 import {
   useLayoutEffect,
@@ -46,38 +47,35 @@ export default function ThreeDSettings() {
     [orderedIds],
   );
 
-  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
+  const selectedIds = useThreeDStore.use.selectedIds();
+  const setSelectedIds = useThreeDStore.use.setSelectedIds();
 
   const selectedOpenIds = useMemo(() => {
     const open = new Set(fileIds);
-    const next = new Set<string>();
-    for (const id of selectedIds) {
-      if (open.has(id)) next.add(id);
-    }
-    return next;
+    return new Set(selectedIds.filter((id) => open.has(id)));
   }, [fileIds, selectedIds]);
 
   const allSelected =
     scans.length > 0 && scans.every((scan) => selectedOpenIds.has(scan.id));
   const noneSelected = !scans.some((scan) => selectedOpenIds.has(scan.id));
 
+  const commitSelection = (selected: ReadonlySet<string>) => {
+    setSelectedIds(orderedIds.filter((id) => selected.has(id)));
+  };
+
   const selectAll = () => {
-    setSelectedIds(new Set(scans.map((scan) => scan.id)));
+    commitSelection(new Set(orderedIds));
   };
 
   const deselectAll = () => {
-    setSelectedIds(new Set());
+    setSelectedIds([]);
   };
 
   const toggleOne = (id: string, checked: boolean) => {
-    setSelectedIds(() => {
-      const next = new Set(selectedOpenIds);
-      if (checked) next.add(id);
-      else next.delete(id);
-      return next;
-    });
+    const next = new Set(selectedOpenIds);
+    if (checked) next.add(id);
+    else next.delete(id);
+    commitSelection(next);
   };
 
   const [draggedId, setDraggedId] = useState<string | null>(null);
@@ -94,7 +92,9 @@ export default function ThreeDSettings() {
 
   const move = (from: number, gap: number) => {
     const next = moveToGap(orderedIds, from, gap);
-    if (next) setOrder(next);
+    if (!next) return;
+    setOrder(next);
+    setSelectedIds(next.filter((id) => selectedOpenIds.has(id)));
   };
 
   const endDrag = () => {
