@@ -3,7 +3,13 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { VolumeRenderShader1 } from 'three/addons/shaders/VolumeShader.js';
 import { NRRDLoader } from 'three/addons/loaders/NRRDLoader.js';
+import { getPalette } from '@/visual/get-palette';
 import { defaultVolumeSettings } from './volume-settings';
+
+const paletteName: Record<VolumeSettings['colormap'], string> = {
+  gray: 'greys',
+  viridis: 'viridis',
+};
 
 export function createVolumeViewer(host: HTMLDivElement) {
   const scene = new THREE.Scene();
@@ -89,25 +95,30 @@ export function createVolumeViewer(host: HTMLDivElement) {
   }
 
   const baseUrl = import.meta.env.BASE_URL;
-  const textureLoader = new THREE.TextureLoader();
 
-  async function loadColormap(name: VolumeSettings['colormap']) {
-    const texture = await textureLoader.loadAsync(
-      `${baseUrl}textures/cm_${name}.png`,
-    );
-    // Image loads can finish after a failed load or a React unmount.
-    if (disposed) texture.dispose();
-    else textures.add(texture);
+  function createColormapTexture(name: VolumeSettings['colormap']) {
+    const lut = getPalette(paletteName[name]);
+    const texture = new THREE.DataTexture(lut, 256, 1);
+    // The volume shader samples texel centers, then blends neighbors.
+    texture.magFilter = THREE.LinearFilter;
+    texture.minFilter = THREE.LinearFilter;
+    texture.wrapS = THREE.ClampToEdgeWrapping;
+    texture.wrapT = THREE.ClampToEdgeWrapping;
+    texture.needsUpdate = true;
+    textures.add(texture);
     return texture;
   }
 
   async function loadVolume() {
-    const [volume, gray, viridis] = await Promise.all([
-      new NRRDLoader().loadAsync(`${baseUrl}nrrd/stent.nrrd`),
-      loadColormap('gray'),
-      loadColormap('viridis'),
-    ]);
+    const volume = await new NRRDLoader().loadAsync(
+      `${baseUrl}nrrd/stent.nrrd`,
+    );
     if (disposed) return;
+
+    const colormaps = {
+      gray: createColormapTexture('gray'),
+      viridis: createColormapTexture('viridis'),
+    };
 
     const { xLength, yLength, zLength } = volume;
     const data =
@@ -144,7 +155,6 @@ export function createVolumeViewer(host: HTMLDivElement) {
     mesh = new THREE.Mesh(geometry, material);
     scene.add(mesh);
 
-    const colormaps = { gray, viridis };
     applySettings = ({ clim1, clim2, renderstyle, isothreshold, colormap }) => {
       // Avoid division by zero in the shader when the color limits match.
       uniforms.u_clim.value.set(
