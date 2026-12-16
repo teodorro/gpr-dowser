@@ -24,7 +24,6 @@ import CmpSemblanceAxes from './CmpSemblanceAxes';
 import type { SemblanceMessage } from './semblance-worker';
 import Grid2D from '@/shared/grid2d';
 import { CMP_SEMBLANCE_CHART_ROOT_ID } from '../export/export-consts';
-import applyGain from '../sidebar/gain/apply-gain';
 
 export default function CmpSemblance() {
   const selectedFileId = useFileRegistryStore.use.selectedFileId();
@@ -67,7 +66,6 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
   const cmpLayers = useStore(store, (s) => s.cmpLayers);
   const cmpHalfwave = useStore(store, (s) => s.cmpHalfwave);
   const lozaMode = useStore(store, (s) => s.lozaMode);
-  const gain = useStore(store, (s) => s.gain);
 
   const deltaToUpdateLayer = useVisualStore.use.deltaToUpdateLayer();
   const selectedPalette = useVisualStore.use.selectedPalette();
@@ -178,6 +176,7 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
       cols,
       amplitude,
       palette,
+      'positive',
     );
   }, [cmpDisplayBuffer.buffer, dims, amplitude, palette]);
 
@@ -500,8 +499,8 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
   ]);
 
   useEffect(() => {
-    setCmpDisplayBuffer(applyGain(bScan, gain));
-  }, [bScan, setCmpDisplayBuffer, gain]);
+    setCmpDisplayBuffer(cmpData);
+  }, [cmpData, setCmpDisplayBuffer]);
 
   return (
     <div

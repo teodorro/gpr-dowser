@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { displayAmplitude, sortedAbsSample } from './display-range';
+import {
+  bufferToImageData,
+  displayAmplitude,
+  sortedAbsSample,
+} from './display-range';
 
 const amplitude = (values: number[], percentile: number) =>
   displayAmplitude(sortedAbsSample(new Float32Array(values)), percentile);
@@ -32,5 +36,39 @@ describe('displayAmplitude', () => {
     const a = displayAmplitude(sortedAbsSample(values), 99);
     expect(a).toBeGreaterThan(4_900);
     expect(a).toBeLessThan(5_000);
+  });
+});
+
+describe('bufferToImageData', () => {
+  if (typeof globalThis.ImageData === 'undefined') {
+    globalThis.ImageData = class ImageData {
+      data: Uint8ClampedArray;
+      constructor(width: number, height: number) {
+        this.data = new Uint8ClampedArray(width * height * 4);
+      }
+    } as unknown as typeof ImageData;
+  }
+
+  const palette = new Uint8ClampedArray(256 * 4);
+  for (let i = 0; i < 256; i++) palette[i * 4] = i;
+
+  const reds = (values: number[], range: 'signed' | 'positive') => {
+    const img = bufferToImageData(
+      new Float32Array(values),
+      1,
+      values.length,
+      1,
+      palette,
+      range,
+    );
+    return Array.from({ length: values.length }, (_, i) => img.data[i * 4]);
+  };
+
+  it('spreads a non-negative value across the whole palette', () => {
+    expect(reds([0, 0.5, 1, 2], 'positive')).toEqual([0, 127, 255, 255]);
+  });
+
+  it('keeps 0 at the centre for signed amplitudes', () => {
+    expect(reds([-1, 0, 1], 'signed')).toEqual([0, 127, 255]);
   });
 });
