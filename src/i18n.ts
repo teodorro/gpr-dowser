@@ -155,6 +155,7 @@ i18n.use(initReactI18next).init({
         SelectAll: 'Select all',
         LogGain: 'Logarithmic amplitude',
         AgcLog: 'Log',
+        Gain: 'Gain',
       },
     },
     ru: {
@@ -302,6 +303,7 @@ i18n.use(initReactI18next).init({
         SelectAll: 'Выбрать все',
         LogGain: 'Логарифмическая амплитуда',
         AgcLog: 'Логарифм',
+        Gain: 'Усиление',
       },
     },
   },
