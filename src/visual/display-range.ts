@@ -51,9 +51,14 @@ export const displayAmplitude = (
   return max > 0 && Number.isFinite(max) ? max : 1;
 };
 
+/** 'signed' centres 0; 'positive' starts the palette at 0. */
+export type DisplayRange = 'signed' | 'positive';
+
 /**
- * Column-major buffer → RGBA image. 0 maps to the palette centre, ±A to its
- * ends; anything beyond ±A saturates.
+ * Column-major buffer → RGBA image.
+ * 'signed': 0 maps to the palette centre, ±A to its ends.
+ * 'positive': 0 maps to the start of the palette, A to its end.
+ * Anything beyond the range saturates.
  */
 export const bufferToImageData = (
   buffer: Float32Array,
@@ -61,14 +66,16 @@ export const bufferToImageData = (
   cols: number,
   amplitude: number,
   palette: Uint8ClampedArray,
+  range: DisplayRange = 'signed',
 ): ImageData => {
   const img = new ImageData(cols, rows);
   const data = img.data;
-  const scale = 0.5 / amplitude;
+  const scale = (range === 'signed' ? 0.5 : 1) / amplitude;
+  const offset = range === 'signed' ? 0.5 : 0;
   let p = 0;
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
-      const t = buffer[x * rows + y] * scale + 0.5;
+      const t = buffer[x * rows + y] * scale + offset;
       const idx = t <= 0 ? 0 : t >= 1 ? 255 : (t * 255) | 0;
       const o = idx * 4;
       data[p++] = palette[o];

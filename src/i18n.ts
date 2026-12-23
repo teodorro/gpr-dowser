@@ -160,6 +160,7 @@ i18n.use(initReactI18next).init({
         ReorderHint: 'Drag to reorder, or focus and press ↑ / ↓',
         LogGain: 'Logarithmic amplitude',
         AgcLog: 'Log',
+        Gain: 'Gain',
       },
     },
     ru: {
@@ -313,6 +314,7 @@ i18n.use(initReactI18next).init({
         ReorderHint: 'Перетащите для изменения порядка или нажмите ↑ / ↓',
         LogGain: 'Логарифмическая амплитуда',
         AgcLog: 'Логарифм',
+        Gain: 'Усиление',
       },
     },
   },
