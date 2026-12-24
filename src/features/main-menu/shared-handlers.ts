@@ -1,5 +1,6 @@
 import { loadDataFile } from '@/file-parsers/load-data-file';
 import { exportChartToSvg } from '@/features/export/export-chart-to-svg';
+import { exportDataToJson } from '@/features/export/export-data-to-json';
 import { dataSliceStores } from '@/stores/data-slice-stores';
 import {
   BSCAN_CHART_ROOT_ID,
@@ -33,3 +34,19 @@ export const exportBScanHandler = (selectedFileId?: string) =>
 
 export const exportSemblanceAnalysisHandler = (selectedFileId?: string) =>
   exportChart(CMP_SEMBLANCE_CHART_ROOT_ID, selectedFileId, 'cmp-semblance');
+
+export const exportBScanDataHandler = (selectedFileId?: string) => {
+  if (!selectedFileId) return;
+  const store = dataSliceStores.get(selectedFileId);
+  if (!store) return;
+  const { bScan, dt, dx, name } = store.getState();
+  exportDataToJson(bScan, dt, dx, name || 'bscan');
+};
+
+export const exportCmpDataHandler = (selectedFileId?: string) => {
+  if (!selectedFileId) return;
+  const store = dataSliceStores.get(selectedFileId);
+  if (!store) return;
+  const { cmpData, dt, dx, name } = store.getState();
+  exportDataToJson(cmpData, dt, dx, name || 'cmp-semblance', '-cmp');
+};

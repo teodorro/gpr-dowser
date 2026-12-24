@@ -63,7 +63,7 @@ steps, and — for CMP soundings — estimates a layered velocity/depth model by
 - **Multiple files** in tabs, each with its own independent processing history.
 - **Units & physics** — configurable time step (ns), spatial step (m), velocity (m/ns) and
   permittivity, with depth axes derived from them.
-- **Export to SVG** - export to SVG files radargram and semblance analysis charts at any zoom and panning
+- **Export to SVG and JSON** - export radargram and semblance analysis charts as SVG at any zoom and panning, or dump the current traces as JSON together with `dt` and `dx`
 - **8 colour palettes** (Greys, Viridis, Turbo, Spectral, Magma, Cubehelix, Sinebow, Rainbow),
   adjustable transparency, and light/dark themes.
 - **Bilingual UI** — English and Russian (i18next).

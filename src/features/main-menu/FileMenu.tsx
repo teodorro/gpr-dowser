@@ -10,7 +10,9 @@ import { useTranslation } from 'react-i18next';
 import useFileRegistryStore from '@/stores/file-registry-store';
 import useUiStore from '@/stores/ui-store';
 import {
+  exportBScanDataHandler,
   exportBScanHandler,
+  exportCmpDataHandler,
   exportSemblanceAnalysisHandler,
 } from './shared-handlers';
 
@@ -37,6 +39,9 @@ export default function FileMenu() {
             <MenubarItem onClick={() => exportBScanHandler(selectedFileId)}>
               {t('ExportBScan')}
             </MenubarItem>
+            <MenubarItem onClick={() => exportBScanDataHandler(selectedFileId)}>
+              {t('ExportBScanData')}
+            </MenubarItem>
           </MenubarGroup>
           <MenubarGroup>
             <MenubarItem
@@ -45,6 +50,13 @@ export default function FileMenu() {
               className={!cmpMode ? 'text-muted-foreground' : ''}
             >
               {t('ExportSemblanceAnalysis')}
+            </MenubarItem>
+            <MenubarItem
+              onClick={() => exportCmpDataHandler(selectedFileId)}
+              disabled={!cmpMode}
+              className={!cmpMode ? 'text-muted-foreground' : ''}
+            >
+              {t('ExportSemblanceData')}
             </MenubarItem>
           </MenubarGroup>
         </MenubarContent>

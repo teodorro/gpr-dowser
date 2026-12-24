@@ -35,7 +35,9 @@ import { useStore } from 'zustand';
 import { useUndoRedo } from '../sidebar/undo-redo/use-undo-redo';
 import { Separator } from '@/components/ui/separator';
 import {
+  exportBScanDataHandler,
   exportBScanHandler,
+  exportCmpDataHandler,
   exportSemblanceAnalysisHandler,
 } from '../main-menu/shared-handlers';
 
@@ -105,49 +107,44 @@ function ButtonsBarInternal({
         </Tooltip>
       </div>
 
-      {cmpMode ? (
-        <DropdownMenu>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <DownloadIcon className="w-4 h-4" />
-                </Button>
-              </DropdownMenuTrigger>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{t('Export')}</p>
-            </TooltipContent>
-          </Tooltip>
-          <DropdownMenuContent>
-            <DropdownMenuItem
-              onClick={() => exportBScanHandler(selectedFileId)}
-            >
-              {t('ExportBScan')}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => exportSemblanceAnalysisHandler(selectedFileId)}
-            >
-              {t('ExportSemblanceAnalysis')}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : (
+      <DropdownMenu>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => exportBScanHandler(selectedFileId)}
-            >
-              <DownloadIcon className="w-4 h-4" />
-            </Button>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <DownloadIcon className="w-4 h-4" />
+              </Button>
+            </DropdownMenuTrigger>
           </TooltipTrigger>
           <TooltipContent>
-            <p>{t('ExportBScan')}</p>
+            <p>{t('Export')}</p>
           </TooltipContent>
         </Tooltip>
-      )}
+        <DropdownMenuContent>
+          <DropdownMenuItem onClick={() => exportBScanHandler(selectedFileId)}>
+            {t('ExportBScan')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => exportBScanDataHandler(selectedFileId)}
+          >
+            {t('ExportBScanData')}
+          </DropdownMenuItem>
+          {cmpMode && (
+            <>
+              <DropdownMenuItem
+                onClick={() => exportSemblanceAnalysisHandler(selectedFileId)}
+              >
+                {t('ExportSemblanceAnalysis')}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => exportCmpDataHandler(selectedFileId)}
+              >
+                {t('ExportSemblanceData')}
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <Tooltip>
         <TooltipTrigger asChild>
