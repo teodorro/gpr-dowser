@@ -5,6 +5,7 @@ import {
   MIN_SCALE,
   type DataStore,
 } from '@/stores/data-slice-stores';
+import { selectCmpScaleX, selectCmpScaleY } from '@/stores/cmp-slice';
 import useFileRegistryStore from '@/stores/file-registry-store';
 import useUiStore from '@/stores/ui-store';
 import useVisualStore from '@/stores/visual-store';
@@ -53,6 +54,8 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
   const setCmpIndexY = useStore(store, (s) => s.setCmpIndexY);
   const cmpDisplayBuffer = useStore(store, (s) => s.cmpDisplayBuffer);
   const cmpScale = useStore(store, (s) => s.cmpScale);
+  const cmpScaleX = useStore(store, selectCmpScaleX);
+  const cmpScaleY = useStore(store, selectCmpScaleY);
   const setCmpScale = useStore(store, (s) => s.setCmpScale);
   const setCmpDisplayBuffer = useStore(store, (s) => s.setCmpDisplayBuffer);
   const cmpData = useStore(store, (s) => s.cmpData);
@@ -160,12 +163,12 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
 
       ctx.save();
       ctx.translate(vp.x + cmpShiftX, vp.y + cmpShiftY);
-      ctx.scale(cmpScale, cmpScale);
+      ctx.scale(cmpScaleX, cmpScaleY);
       ctx.drawImage(bmp, 0, 0);
       ctx.restore();
     }
     ctx.restore();
-  }, [cmpShiftX, cmpShiftY, cmpScale]);
+  }, [cmpShiftX, cmpShiftY, cmpScaleX, cmpScaleY]);
 
   const convertDisplayBufferToImageData = useCallback((): ImageData | null => {
     const { rows, cols } = dims;
@@ -200,8 +203,8 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
       const sx = px - vpRef.current.x;
       const sy = py - vpRef.current.y;
 
-      const wx = (sx - cmpShiftX) / cmpScale;
-      const wy = (sy - cmpShiftY) / cmpScale;
+      const wx = (sx - cmpShiftX) / cmpScaleX;
+      const wy = (sy - cmpShiftY) / cmpScaleY;
 
       const col = Math.floor(wx);
       const row = Math.floor(wy);
@@ -213,7 +216,7 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
       }
       return { col, row, wx, wy, px, py };
     },
-    [cmpShiftX, cmpShiftY, cmpScale, dims],
+    [cmpShiftX, cmpShiftY, cmpScaleX, cmpScaleY, dims],
   );
 
   const redrawRef = useRef<() => void>(redraw);
@@ -308,7 +311,8 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
     dims.cols,
     amplitude,
     palette,
-    cmpScale,
+    cmpScaleX,
+    cmpScaleY,
     cmpShiftX,
     cmpShiftY,
     setCmpShift,
@@ -375,8 +379,8 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
       const sy = py - vpRef.current.y;
 
       // world coordinates
-      const wx = (sx - cmpShiftX) / cmpScale;
-      const wy = (sy - cmpShiftY) / cmpScale;
+      const wx = (sx - cmpShiftX) / cmpScaleX;
+      const wy = (sy - cmpShiftY) / cmpScaleY;
       const col = Math.floor(wx);
       const row = Math.floor(wy);
 
@@ -425,9 +429,14 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
       const next = clamp(cmpScale * zoom, MIN_SCALE, MAX_SCALE);
 
       // Zoom around cursor: adjust shiftX/shiftY so the point under cursor stays put
-      const wx = (mx - cmpShiftX) / cmpScale;
-      const wy = (my - cmpShiftY) / cmpScale;
-      setCmpShift(mx - wx * next, my - wy * next);
+      const { pointAspectRatioWidth, pointAspectRatioHeight } =
+        store.getState();
+      const wx = (mx - cmpShiftX) / cmpScaleX;
+      const wy = (my - cmpShiftY) / cmpScaleY;
+      setCmpShift(
+        mx - wx * next * pointAspectRatioWidth,
+        my - wy * next * pointAspectRatioHeight,
+      );
       setCmpScale(next);
     };
 
@@ -447,7 +456,10 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
       }
     };
   }, [
+    store,
     cmpScale,
+    cmpScaleX,
+    cmpScaleY,
     cmpShiftX,
     cmpShiftY,
     dims,

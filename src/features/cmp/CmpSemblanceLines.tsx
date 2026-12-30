@@ -1,5 +1,6 @@
 import { VELOCITY_LIGHT, VELOCITY_WATER } from '@/shared/gpr-math';
 import { dataSliceStores, type DataStore } from '@/stores/data-slice-stores';
+import { selectCmpScaleX, selectCmpScaleY } from '@/stores/cmp-slice';
 import useFileRegistryStore from '@/stores/file-registry-store';
 import useVisualStore from '@/stores/visual-store';
 import clamp from '@/visual/clamp';
@@ -27,7 +28,8 @@ function CmpSemblanceLinesInternal({ store }: { store: DataStore }) {
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   const cmpLayers = useStore(store, (s) => s.cmpLayers);
-  const cmpScale = useStore(store, (s) => s.cmpScale);
+  const cmpScaleX = useStore(store, selectCmpScaleX);
+  const cmpScaleY = useStore(store, selectCmpScaleY);
   const cmpShiftX = useStore(store, (s) => s.cmpShiftX);
   const cmpShiftY = useStore(store, (s) => s.cmpShiftY);
   const cmpData = useStore(store, (s) => s.cmpData);
@@ -46,20 +48,20 @@ function CmpSemblanceLinesInternal({ store }: { store: DataStore }) {
   );
 
   const wyMin = useMemo(
-    () => clamp((0 - cmpShiftY) / cmpScale, 0, cmpData.rows),
-    [cmpData.rows, cmpScale, cmpShiftY],
+    () => clamp((0 - cmpShiftY) / cmpScaleY, 0, cmpData.rows),
+    [cmpData.rows, cmpScaleY, cmpShiftY],
   );
   const wyMax = useMemo(
-    () => clamp((size.height - cmpShiftY) / cmpScale, 0, cmpData.rows),
-    [cmpData.rows, cmpScale, cmpShiftY, size.height],
+    () => clamp((size.height - cmpShiftY) / cmpScaleY, 0, cmpData.rows),
+    [cmpData.rows, cmpScaleY, cmpShiftY, size.height],
   );
   const wxMin = useMemo(
-    () => clamp((0 - cmpShiftX) / cmpScale, 0, cmpData.cols),
-    [cmpData.cols, cmpScale, cmpShiftX],
+    () => clamp((0 - cmpShiftX) / cmpScaleX, 0, cmpData.cols),
+    [cmpData.cols, cmpScaleX, cmpShiftX],
   );
   const wxMax = useMemo(
-    () => clamp((size.width - cmpShiftX) / cmpScale, 0, cmpData.cols),
-    [cmpData.cols, cmpScale, cmpShiftX, size.width],
+    () => clamp((size.width - cmpShiftX) / cmpScaleX, 0, cmpData.cols),
+    [cmpData.cols, cmpScaleX, cmpShiftX, size.width],
   );
 
   const vToWx = useMemo(
@@ -86,13 +88,13 @@ function CmpSemblanceLinesInternal({ store }: { store: DataStore }) {
 
   const velocityToX = useCallback(
     (velocity: number) =>
-      vToWx(getVelocityInRange(velocity + dv / 2)) * cmpScale + cmpShiftX,
-    [cmpScale, cmpShiftX, vToWx, dv],
+      vToWx(getVelocityInRange(velocity + dv / 2)) * cmpScaleX + cmpShiftX,
+    [cmpScaleX, cmpShiftX, vToWx, dv],
   );
 
   const timeToY = useCallback(
-    (time: number) => tToWy(time + dt / 2) * cmpScale + cmpShiftY,
-    [cmpScale, cmpShiftY, tToWy, dt],
+    (time: number) => tToWy(time + dt / 2) * cmpScaleY + cmpShiftY,
+    [cmpScaleY, cmpShiftY, tToWy, dt],
   );
 
   const pathLineGenerator = useMemo(() => {
@@ -129,10 +131,10 @@ function CmpSemblanceLinesInternal({ store }: { store: DataStore }) {
           <rect x={0} y={0} width={size.width} height={size.height} />
         </clipPath>
         <rect
-          x={wxMin * cmpScale + cmpShiftX}
-          y={wyMin * cmpScale + cmpShiftY}
-          width={(wxMax - wxMin) * cmpScale}
-          height={(wyMax - wyMin) * cmpScale}
+          x={wxMin * cmpScaleX + cmpShiftX}
+          y={wyMin * cmpScaleY + cmpShiftY}
+          width={(wxMax - wxMin) * cmpScaleX}
+          height={(wyMax - wyMin) * cmpScaleY}
           fill={`rgba(255, 255, 255, ${cmpTransparency})`}
         />
         {cmpLayers.layers.length > 0 && showIntervalLines && (

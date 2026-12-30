@@ -6,6 +6,7 @@ import {
   TIME_AXIS_WIDTH,
   type DataStore,
 } from '@/stores/data-slice-stores';
+import { selectCmpScaleX, selectCmpScaleY } from '@/stores/cmp-slice';
 import useFileRegistryStore from '@/stores/file-registry-store';
 import clamp from '@/visual/clamp';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -36,7 +37,8 @@ function CmpSemblanceAxesInternal({ store }: { store: DataStore }) {
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   const cmpData = useStore(store, (s) => s.cmpData);
-  const cmpScale = useStore(store, (s) => s.cmpScale);
+  const cmpScaleX = useStore(store, selectCmpScaleX);
+  const cmpScaleY = useStore(store, selectCmpScaleY);
   const cmpShiftX = useStore(store, (s) => s.cmpShiftX);
   const cmpShiftY = useStore(store, (s) => s.cmpShiftY);
   const indexTimeZero = useStore(store, (s) => s.indexTimeZero);
@@ -58,20 +60,20 @@ function CmpSemblanceAxesInternal({ store }: { store: DataStore }) {
   }, []);
 
   const wyMin = useMemo(
-    () => clamp((0 - cmpShiftY) / cmpScale, 0, cmpData.rows),
-    [cmpData.rows, cmpScale, cmpShiftY],
+    () => clamp((0 - cmpShiftY) / cmpScaleY, 0, cmpData.rows),
+    [cmpData.rows, cmpScaleY, cmpShiftY],
   );
   const wyMax = useMemo(
-    () => clamp((size.height - cmpShiftY) / cmpScale, 0, cmpData.rows),
-    [cmpData.rows, cmpScale, cmpShiftY, size.height],
+    () => clamp((size.height - cmpShiftY) / cmpScaleY, 0, cmpData.rows),
+    [cmpData.rows, cmpScaleY, cmpShiftY, size.height],
   );
   const wxMin = useMemo(
-    () => clamp((0 - cmpShiftX) / cmpScale, 0, cmpData.cols),
-    [cmpData.cols, cmpScale, cmpShiftX],
+    () => clamp((0 - cmpShiftX) / cmpScaleX, 0, cmpData.cols),
+    [cmpData.cols, cmpScaleX, cmpShiftX],
   );
   const wxMax = useMemo(
-    () => clamp((size.width - cmpShiftX) / cmpScale, 0, cmpData.cols),
-    [cmpData.cols, cmpScale, cmpShiftX, size.width],
+    () => clamp((size.width - cmpShiftX) / cmpScaleX, 0, cmpData.cols),
+    [cmpData.cols, cmpScaleX, cmpShiftX, size.width],
   );
   const dv = useMemo(
     () => (VELOCITY_LIGHT - VELOCITY_WATER) / cmpData.cols,
@@ -84,8 +86,8 @@ function CmpSemblanceAxesInternal({ store }: { store: DataStore }) {
     return d3
       .scaleLinear()
       .domain([vMin, vMax])
-      .range([wxMin * cmpScale + cmpShiftX, wxMax * cmpScale + cmpShiftX]);
-  }, [dv, wxMin, wxMax, cmpScale, cmpShiftX]);
+      .range([wxMin * cmpScaleX + cmpShiftX, wxMax * cmpScaleX + cmpShiftX]);
+  }, [dv, wxMin, wxMax, cmpScaleX, cmpShiftX]);
 
   const tDomainRange = useMemo(() => {
     const tMin = (-indexTimeZero + wyMin) * dt;
@@ -93,8 +95,8 @@ function CmpSemblanceAxesInternal({ store }: { store: DataStore }) {
     return d3
       .scaleLinear()
       .domain([tMin, tMax])
-      .range([wyMin * cmpScale + cmpShiftY, wyMax * cmpScale + cmpShiftY]);
-  }, [indexTimeZero, dt, cmpScale, cmpShiftY, wyMin, wyMax]);
+      .range([wyMin * cmpScaleY + cmpShiftY, wyMax * cmpScaleY + cmpShiftY]);
+  }, [indexTimeZero, dt, cmpScaleY, cmpShiftY, wyMin, wyMax]);
 
   const axisVelocityYShift = useMemo(() => {
     return Math.max(
@@ -143,25 +145,25 @@ function CmpSemblanceAxesInternal({ store }: { store: DataStore }) {
         8,
         Math.min(
           Math.max(
-            (wxMax - wxMin) * cmpScale - TIME_AXIS_WIDTH + 8,
-            cmpShiftX + (wxMax - wxMin) * cmpScale - TIME_AXIS_WIDTH + 8,
+            (wxMax - wxMin) * cmpScaleX - TIME_AXIS_WIDTH + 8,
+            cmpShiftX + (wxMax - wxMin) * cmpScaleX - TIME_AXIS_WIDTH + 8,
           ),
           size.width - TIME_AXIS_WIDTH - PALLETTE_WIDTH,
         ) - 5,
       ),
-    [cmpShiftX, size.width, wxMax, wxMin, cmpScale],
+    [cmpShiftX, size.width, wxMax, wxMin, cmpScaleX],
   );
 
   const paletteHeight = useMemo(() => {
     const h = Math.max(
       0,
       Math.min(
-        cmpData.rows * cmpScale + cmpShiftY,
+        cmpData.rows * cmpScaleY + cmpShiftY,
         size.height - BOTTOM_BORDER_HEIGHT,
       ) - Math.max(cmpShiftY, LENGTH_AXIS_HEIGHT),
     );
     return h;
-  }, [cmpData.rows, cmpScale, cmpShiftY, size.height]);
+  }, [cmpData.rows, cmpScaleY, cmpShiftY, size.height]);
 
   useEffect(() => {
     const g = velocityAxisRef.current;

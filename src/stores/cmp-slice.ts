@@ -1,5 +1,6 @@
 import type Grid2D from '@/shared/grid2d';
 import type CmpLayersContainer from './cmp-layers-container';
+import type { VisualSlice } from './visual-slice';
 
 type CmpState = {
   cmpData: Grid2D;
@@ -32,3 +33,8 @@ type CmpActions = {
 };
 
 export type CmpSlice = CmpState & CmpActions;
+
+export const selectCmpScaleX = (s: CmpSlice & VisualSlice) =>
+  s.cmpScale * s.pointAspectRatioWidth;
+export const selectCmpScaleY = (s: CmpSlice & VisualSlice) =>
+  s.cmpScale * s.pointAspectRatioHeight;
