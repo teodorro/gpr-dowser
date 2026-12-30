@@ -18,18 +18,7 @@ export const getPalette = (palette: string | undefined): Uint8ClampedArray => {
     case 'sinebow':
       return makeLut256(getSinebowPalette());
     case 'rainbow':
-      return makeLut256(
-        d3.interpolateRgbBasis([
-          '#000000',
-          '#af60fb',
-          '#0000aa',
-          '#00eeff',
-          '#00ff00',
-          '#ffff00',
-          '#ff7f00',
-          '#ff0000',
-        ]),
-      );
+      return makeLut256(interpolateRainbow);
     default:
       return makeLut256(d3.interpolateGreys);
   }
@@ -65,19 +54,25 @@ export const getPaletteRaw = (palette: string): ((t: number) => string) => {
     case 'sinebow':
       return getSinebowPalette();
     case 'rainbow':
-      return d3.interpolateRgbBasis([
-        '#000000',
-        '#af60fb',
-        '#0000aa',
-        '#00eeff',
-        '#00ff00',
-        '#ffff00',
-        '#ff7f00',
-        '#ff0000',
-      ]);
+      return interpolateRainbow;
     default:
       return d3.interpolateGreys;
   }
+};
+
+// Extra contrast around zero amplitude (the middle of the palette)
+const RAINBOW_MIDDLE_GAIN = 2;
+const RAINBOW_MIDDLE_WIDTH = 0.2;
+
+const stretchMiddle = (x: number): number =>
+  x +
+  RAINBOW_MIDDLE_GAIN *
+    RAINBOW_MIDDLE_WIDTH *
+    Math.tanh(x / RAINBOW_MIDDLE_WIDTH);
+
+const interpolateRainbow = (t: number): string => {
+  const x = stretchMiddle(2 * t - 1) / stretchMiddle(1);
+  return d3.interpolateTurbo((x + 1) / 2);
 };
 
 const getSinebowPalette = (): ((t: number) => string) => {
