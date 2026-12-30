@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'sonner';
 import i18n from '@/i18n';
@@ -38,6 +40,8 @@ describe('getFileExtension', () => {
     expect(getFileExtension('a.GEM')).toBe('gem');
     expect(getFileExtension('a.b.Geo')).toBe('geo');
     expect(getFileExtension('a.txt')).toBe('txt');
+    expect(getFileExtension('a_merged.OUT')).toBe('out');
+    expect(getFileExtension('a.h5')).toBe('h5');
     expect(getFileExtension('a.pdf')).toBeUndefined();
     expect(getFileExtension('noext')).toBeUndefined();
   });
@@ -68,6 +72,22 @@ describe('loadDataFile', () => {
     ]);
     expect(useFileRegistryStore.getState().fileIds).toEqual([id]);
     expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it('loads a gprMax file with its time step', async () => {
+    const bytes = readFileSync(
+      'src/file-parsers/__fixtures__/gprmax-merged.out',
+    );
+    const id = await loadDataFile(
+      fileOf(new Uint8Array(bytes), 'CMP_merged.out'),
+    );
+
+    expect(toast.error).not.toHaveBeenCalled();
+    const state = dataSliceStores.get(id!)!.getState();
+    expect(state.bScan.cols).toBe(3);
+    expect(state.bScan.rows).toBe(1001);
+    expect(state.dt).toBe(0.1);
+    expect(state.lozaMode).toBe(false);
   });
 
   it('reports an unsupported file type instead of throwing', async () => {

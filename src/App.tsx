@@ -10,7 +10,7 @@ import SettingsButtonsBar from './features/settings-buttons-bar/SettingsButtonsB
 import { Toaster } from '@/components/ui/sonner';
 import { loadFileHandler } from './features/main-menu/shared-handlers';
 import useFileRegistryStore from './stores/file-registry-store';
-import { loadDataFile } from './file-parsers/load-data-file';
+import { ACCEPTED_FILES, loadDataFile } from './file-parsers/load-data-file';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import CmpSemblance from './features/cmp/CmpSemblance';
@@ -55,7 +55,7 @@ function App() {
           type="file"
           multiple
           className="hidden"
-          accept=".txt, .geo, .gem"
+          accept={ACCEPTED_FILES}
           onChange={(e) => loadFileHandler(e)}
         />
         <div className="flex flex-row gap-2 justify-between">

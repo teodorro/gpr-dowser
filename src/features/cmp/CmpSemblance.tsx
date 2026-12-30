@@ -481,7 +481,7 @@ function CmpSemblanceInternal({ store }: { store: DataStore }) {
       maxTime: (bScan.rows - indexTimeZero) * dt,
       dx,
       dt,
-      cmpGate: cmpHalfwave / dt,
+      cmpGate: Math.round(cmpHalfwave / dt),
       lozaMode,
     });
   }, [

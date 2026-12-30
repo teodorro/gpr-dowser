@@ -72,11 +72,19 @@ steps, and — for CMP soundings — estimates a layered velocity/depth model by
 
 ## Supported file formats
 
-| Extension | Source           | Notes                                                     |
-| --------- | ---------------- | --------------------------------------------------------- |
-| `.gem`    | Loza radar       | Proprietary binary format, parsed directly in the browser |
-| `.geo`    | Loza radar       | Binary format                                             |
-| `.txt`    | "Krot" text dump | Plain-text radargram export                               |
+| Extension              | Source           | Notes                                                     |
+| ---------------------- | ---------------- | --------------------------------------------------------- |
+| `.gem`                 | Loza radar       | Proprietary binary format, parsed directly in the browser |
+| `.geo`                 | Loza radar       | Binary format                                             |
+| `.txt`                 | "Krot" text dump | Plain-text radargram export                               |
+| `.out`, `.h5`, `.hdf5` | gprMax / HDF5    | See below                                                 |
+
+**HDF5.** For gprMax output, the electric field component with the most energy at the first
+receiver (`rxs/rx1`) is loaded. The time step is taken from the file, and Loza mode is turned off.
+Traces longer than 1024 samples are resampled to a round time step. For a B-scan, open the
+_merged_ file. gprMax does not store the trace spacing there, so set the spatial step yourself; for
+CMP it is the change in transmitter–receiver distance per trace. In any other HDF5 file, the largest
+2-D numeric dataset is loaded as (time, trace).
 
 Data is parsed entirely client-side — nothing is uploaded to a server.
 
@@ -114,7 +122,6 @@ arrives, for every trace the start of recording and the max of a wavelet is gett
 - **React 19** + **TypeScript** + **Vite**
 - **Zustand** for state (per-file store slices; command-replay undo/redo)
 - **Canvas 2D** + **d3** for radargram rendering and colour maps
-- **ECharts** for the CMP semblance plot
 - **Radix UI** / shadcn components, **Tailwind CSS v4**
 - **i18next** for localisation
 - **Vitest** + Testing Library for tests
@@ -147,7 +154,7 @@ Then open the URL printed by Vite (default http://localhost:5173).
 
 ## How to use
 
-1. **Open a file** via _File → Open File_ (`.gem`, `.geo`, `.txt`), or use the example loaded on start.
+1. **Open a file** via _File → Open File_ (`.gem`, `.geo`, `.txt`, `.out`, `.h5`, `.hdf5`), or use the example loaded on start.
 2. **Set units** (time step, spatial step, velocity/permittivity) in the sidebar so depth axes are correct.
 3. **Process** the radargram from the _Processing_ panel — dewow, subtract average, smoothing, etc.
    Every step is added to the history and can be undone/redone.
@@ -161,13 +168,11 @@ Then open the URL printed by Vite (default http://localhost:5173).
 
 Planned and welcome contributions, in rough priority order:
 
-1. **Undo/Redo** change concept to saving snapshots\*\*
-2. **Undo/Reod** add opportunity to transfer scenario of operations from one radargram to another
-3. **Python code** - attach Pyodide and run scientific calculations using Python
-4. **Gain correction** — time-varying gain (AGC / user-defined gain curves) to compensate for
-   signal attenuation with depth.
+4. **Gain correction** - automatically calculate optimal settings for SEC, AGC.
 5. **Band pass** filter
-6. **Read SEG-Y and other file formats** to be able to work with files created by popular devices.
+6. **Python code** - attach Pyodide and run scientific calculations using Python
+7. **3D** - attach Pyodide and run scientific calculations using Python
+8. **Read SEG-Y and other file formats** to be able to work with files created by popular devices.
 
 ---
 
@@ -176,7 +181,7 @@ Planned and welcome contributions, in rough priority order:
 ```
 src/
   features/          UI features (b-scan, a-scan, cmp, sidebar, menus, ...)
-  file-parsers/      .gem / .geo / .txt readers
+  file-parsers/      .gem / .geo / .txt / HDF5 readers
   shared/            Grid2D data structure, GPR math, helpers
   stores/            Zustand slices (data, unit, visual, cmp, undo/redo)
   visual/            palettes, clamping, colour LUTs

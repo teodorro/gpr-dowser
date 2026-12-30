@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { readGemFile } from './read-gem-file';
 import useFileRegistryStore from '@/stores/file-registry-store';
 import { readGeoFile } from './read-geo-file';
+import { readHdf5File } from './read-hdf5-file';
 import i18n from '@/i18n';
 import { BScanMode } from '@/stores/ui-store';
 import useUiStore from '@/stores/ui-store';
@@ -15,9 +16,20 @@ import { FileFormatError } from './file-format-error';
 import { GainType } from '@/features/sidebar/gain/gain.types';
 import applyGain from '@/features/sidebar/gain/apply-gain';
 
-type FileExtension = 'txt' | 'geo' | 'gem';
+const SUPPORTED_EXTENSIONS = [
+  'txt',
+  'geo',
+  'gem',
+  'out',
+  'h5',
+  'hdf5',
+] as const;
 
-const SUPPORTED_EXTENSIONS: readonly FileExtension[] = ['txt', 'geo', 'gem'];
+type FileExtension = (typeof SUPPORTED_EXTENSIONS)[number];
+
+export const ACCEPTED_FILES = SUPPORTED_EXTENSIONS.map((e) => `.${e}`).join(
+  ', ',
+);
 
 const LARGE_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -28,17 +40,27 @@ export const getFileExtension = (name: string): FileExtension | undefined => {
   return SUPPORTED_EXTENSIONS.find((e) => e === extension);
 };
 
+type ParsedFile = {
+  data: number[][];
+  dt?: number;
+  lozaMode?: boolean;
+};
+
 const parseFile = async (
   file: File,
   extension: FileExtension,
-): Promise<number[][]> => {
+): Promise<ParsedFile> => {
   switch (extension) {
     case 'txt':
-      return readKrotTxtFile(await file.text());
+      return { data: readKrotTxtFile(await file.text()) };
     case 'geo':
-      return readGeoFile(new Uint8Array(await file.arrayBuffer()));
+      return { data: readGeoFile(new Uint8Array(await file.arrayBuffer())) };
     case 'gem':
-      return readGemFile(new Uint8Array(await file.arrayBuffer()));
+      return { data: readGemFile(new Uint8Array(await file.arrayBuffer())) };
+    case 'out':
+    case 'h5':
+    case 'hdf5':
+      return readHdf5File(await file.arrayBuffer());
   }
 };
 
@@ -64,7 +86,7 @@ export const loadDataFile = async (file: File): Promise<string | undefined> => {
       toast.warning(i18n.t('LargeFileWarning'), { position: 'bottom-center' });
     }
 
-    const data = await parseFile(file, extension);
+    const { data, dt, lozaMode } = await parseFile(file, extension);
     if (data.length === 0 || !data[0] || data[0].length === 0) {
       throw new FileFormatError('FileHasNoTraces');
     }
@@ -78,6 +100,8 @@ export const loadDataFile = async (file: File): Promise<string | undefined> => {
         name: file.name,
         path: file.name,
         type: extension,
+        dt,
+        lozaMode,
         bScanInitial: bScan,
         bScan: bScan.clone(),
         displayBuffer: applyGain(bScan, { type: GainType.Constant }),
